@@ -20,11 +20,19 @@ from busqueda_prompt.contratos import ResultadoBusqueda
 
 
 def resolver(oraculo, ranuras, opciones, instancias, semilla=1, presupuesto=None,
-             cota_parcial=None, temperatura=0.0, ruta_registro=None):
-    if len(ranuras) != len(opciones) or not ranuras or min(opciones) <= 0:
+             cota_parcial=None, temperatura=0.0, ruta_registro=None, bloque=1):
+    """`opciones[i]` es la cantidad de opciones de la ranura i (se recorren 0, 1, ...) o la
+    lista de opciones permitidas, en el orden en que se recorren; así se expresa un
+    subcatálogo. `bloque` evalúa las instancias de a varias, para aprovechar los lotes del
+    modelo real: la cota D5 se revisa antes de cada bloque y sigue siendo válida.
+    """
+    valores = [list(range(o)) if isinstance(o, int) else list(o) for o in opciones]
+    if len(ranuras) != len(valores) or not ranuras or any(not v for v in valores):
         raise ValueError("cada ranura necesita al menos una opción")
     if not instancias:
         raise ValueError("no hay instancias para evaluar")
+    if bloque < 1:
+        raise ValueError("bloque debe ser al menos 1")
 
     contado = OraculoContado(oraculo, presupuesto, ruta_registro)
     n = len(instancias)
@@ -35,12 +43,13 @@ def resolver(oraculo, ranuras, opciones, instancias, semilla=1, presupuesto=None
     def evaluar_hoja(config):
         """Aciertos de `config`, o None si la cota D5 la descarta antes de terminar."""
         aciertos = 0
-        for k, instancia in enumerate(instancias):
+        for k in range(0, n, bloque):
             if aciertos + (n - k) <= estado["mejor"]:
                 est["abandonos"] += 1
                 return None
-            if contado.evaluar(config, [instancia], semilla).precision == 1.0:
-                aciertos += 1
+            parte = instancias[k:k + bloque]
+            resultado = contado.evaluar(config, parte, semilla)
+            aciertos += len(parte) - len(resultado.trazas)
         return aciertos
 
     def explorar(nivel, parcial):
@@ -58,7 +67,7 @@ def resolver(oraculo, ranuras, opciones, instancias, semilla=1, presupuesto=None
                 est["podas_parciales"] += 1
                 return
         ranura = ranuras[nivel]
-        for opcion in range(opciones[nivel]):
+        for opcion in valores[nivel]:
             parcial[ranura] = opcion
             explorar(nivel + 1, parcial)
             del parcial[ranura]

@@ -114,3 +114,34 @@ def test_entradas_invalidas():
         backtracking.resolver(oraculo, ("a",), (2,), [])
     with pytest.raises(ValueError):
         backtracking.resolver(oraculo, ("a", "b"), (2,), [{"id": 0, "reglas": frozenset()}])
+
+
+@pytest.mark.parametrize("bloque", [2, 3, 7, 50])
+@pytest.mark.parametrize("semilla", range(10))
+def test_por_bloques_coincide_con_fuerza_bruta(semilla, bloque):
+    opciones = (3, 2, 3)
+    ranuras, oraculo, instancias = generar(opciones, n=12, reglas=6, semilla=semilla, conflictos=2)
+    bt = backtracking.resolver(oraculo, ranuras, opciones, instancias, bloque=bloque)
+    fb = fuerza_bruta.resolver(oraculo, configuraciones(ranuras, opciones), instancias)
+    assert bt.ganadora == fb.ganadora
+    assert bt.precision == fb.precision
+    assert bt.consultas <= fb.consultas
+
+
+def test_subcatalogo_con_listas_de_opciones():
+    opciones = (4, 4, 4)
+    ranuras, oraculo, instancias = generar(opciones, n=10, reglas=6, semilla=5)
+    sub = ([2, 0], [3], [1, 2, 0])
+    r = backtracking.resolver(oraculo, ranuras, sub, instancias)
+    candidatas = [dict(zip(ranuras, (a, b, c)), temperatura=0.0)
+                  for a in sub[0] for b in sub[1] for c in sub[2]]
+    fb = fuerza_bruta.resolver(oraculo, candidatas, instancias)
+    assert r.ganadora == fb.ganadora
+    assert r.ganadora in candidatas
+    assert r.estadisticas["hojas"] == len(candidatas)
+
+
+def test_bloque_invalido():
+    with pytest.raises(ValueError):
+        backtracking.resolver(OraculoSintetico({}), ("a",), (2,), [{"id": 0, "reglas": frozenset()}],
+                              bloque=0)
