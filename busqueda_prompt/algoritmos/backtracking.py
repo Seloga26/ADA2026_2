@@ -20,13 +20,13 @@ from busqueda_prompt.contratos import ResultadoBusqueda
 
 
 def resolver(oraculo, ranuras, opciones, instancias, semilla=1, presupuesto=None,
-             cota_parcial=None, temperatura=0.0):
+             cota_parcial=None, temperatura=0.0, ruta_registro=None):
     if len(ranuras) != len(opciones) or not ranuras or min(opciones) <= 0:
         raise ValueError("cada ranura necesita al menos una opción")
     if not instancias:
         raise ValueError("no hay instancias para evaluar")
 
-    contado = OraculoContado(oraculo, presupuesto)
+    contado = OraculoContado(oraculo, presupuesto, ruta_registro)
     n = len(instancias)
     L = len(ranuras)
     estado = {"mejor": -1, "ganadora": None}
