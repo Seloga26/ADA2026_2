@@ -220,8 +220,9 @@ repite ni se usa para elegir (D12).
 \subsection{Límites}
 
 \begin{itemize}
-  \item La configuración entregada es la mejor encontrada, un óptimo local por ranura. No se
-  afirma que sea un óptimo global ni de un subcatálogo.
+  \item La configuración entregada es la mejor encontrada, un óptimo local por ranura. En la
+  segunda entrega, el exacto confirmó que también es un óptimo del subcatálogo de 32
+  configuraciones (sección~\ref{sec:exacto}); no se afirma que sea un óptimo global.
   \item El arranque 1 no es independiente del 0: usó exclusiones derivadas de sus trazas.
   Su coincidencia en rol 1, formato 3 y cierre 3 no es evidencia independiente.
   \item Durante la búsqueda, el 17\,\% del arranque 1 solo era óptimo local respecto del
@@ -232,12 +233,12 @@ repite ni se usa para elegir (D12).
   del arranque 0 y a 12\,\% como vecino del arranque 1. Eso no cambia la configuración
   ganadora.
   \item Solo hay dos arranques, y no se midió la variabilidad entre semillas.
-  \item La velocidad ($1{,}99$ s por generación) se midió con una sola configuración; otras
-  podrían tardar más.
-  \item Los barridos de $T(n)$ se hicieron solo para el exacto y con el modelo sintético
-  (sección~\ref{sec:exacto}). No se hizo el exacto sobre un subcatálogo con el modelo real
-  (D17), y la cota de costo de la sección~\ref{sec:aproximados} se contrasta solo con las
-  generaciones observadas, no con un barrido de tiempos.
+  \item La velocidad ($1{,}99$ s por generación) se midió con una sola configuración; en la
+  corrida del exacto sobre el subcatálogo fue de $2{,}33$ s.
+  \item Los barridos de $T(n)$, en generaciones y en tiempo real, se hicieron para el exacto
+  con el modelo sintético (sección~\ref{sec:exacto}). La cota de costo de la
+  sección~\ref{sec:aproximados} se contrasta solo con las generaciones observadas, no con un
+  barrido de tiempos.
   \item Con las $100$ instancias de búsqueda y las $87$ de validación, los resultados de la
   sección no generalizan sin supuestos a otras familias de restricciones.
 \end{itemize}
