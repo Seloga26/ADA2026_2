@@ -46,3 +46,28 @@ def cargar_instancias(ruta):
         if any(campo not in x for x in instancias):
             raise ValueError(f"hay instancias sin el campo {campo!r}")
     return instancias
+
+
+CARPETAS_ENTREGA = ("primera-entrega", "segunda-entrega")
+
+
+def buscar_entregas(raiz, carpeta="segunda-entrega"):
+    """Entregas de una carpeta, una por algoritmo: `<carpeta>/<algoritmo>/entrega.json` (D19).
+
+    Devuelve una lista de (algoritmo, ruta, entrega) ordenada por algoritmo. Cada archivo
+    se valida; uno inválido lanza ValueError con su ruta.
+    """
+    import os
+
+    base = os.path.join(raiz, carpeta)
+    if not os.path.isdir(base):
+        return []
+    entregas = []
+    for algoritmo in sorted(os.listdir(base)):
+        ruta = os.path.join(base, algoritmo, "entrega.json")
+        if os.path.isfile(ruta):
+            try:
+                entregas.append((algoritmo, ruta, cargar_entrega(ruta)))
+            except ValueError as error:
+                raise ValueError(f"{ruta}: {error}") from error
+    return entregas

@@ -48,7 +48,7 @@ reinicia; después, ejecútelas otra vez.
 |---|---|
 | `notebooks/medicion_velocidad.ipynb` | Mide cuánto tarda una generación del modelo real |
 | `notebooks/busqueda.ipynb` | Búsqueda real por coordenadas, registro, análisis de fallos y validación |
-| `notebooks/evaluacion.ipynb` | Evalúa la configuración de `entrega.json` sobre datos de prueba |
+| `notebooks/evaluacion.ipynb` | Evalúa sobre datos de prueba la configuración de cada algoritmo (`segunda-entrega/<algoritmo>/entrega.json`) |
 
 ## Estructura
 

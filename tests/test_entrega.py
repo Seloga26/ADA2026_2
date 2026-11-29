@@ -69,3 +69,36 @@ def test_rechaza_instancias_sin_campos(tmp_path):
     ruta.write_text(json.dumps([{"id": 1}]), encoding="utf-8")
     with pytest.raises(ValueError):
         cargar_instancias(ruta)
+
+
+def test_buscar_entregas_por_algoritmo(tmp_path):
+    from busqueda_prompt.entrega import buscar_entregas
+
+    for algoritmo in ("ucb1", "backtracking"):
+        carpeta = tmp_path / "segunda-entrega" / algoritmo
+        carpeta.mkdir(parents=True)
+        (carpeta / "entrega.json").write_text(json.dumps(entrega_valida()), encoding="utf-8")
+    (tmp_path / "segunda-entrega" / "notas").mkdir()  # carpeta sin entrega: se ignora
+    encontradas = buscar_entregas(tmp_path)
+    assert [a for a, _, _ in encontradas] == ["backtracking", "ucb1"]
+    assert buscar_entregas(tmp_path, "primera-entrega") == []
+
+
+def test_buscar_entregas_rechaza_una_invalida(tmp_path):
+    from busqueda_prompt.entrega import buscar_entregas
+
+    carpeta = tmp_path / "segunda-entrega" / "coordenadas"
+    carpeta.mkdir(parents=True)
+    (carpeta / "entrega.json").write_text(json.dumps({"grupo": "G"}), encoding="utf-8")
+    with pytest.raises(ValueError, match="coordenadas"):
+        buscar_entregas(tmp_path)
+
+
+def test_entrega_de_la_primera_entrega_es_valida():
+    from busqueda_prompt.entrega import buscar_entregas
+
+    encontradas = buscar_entregas(".", "primera-entrega")
+    assert [a for a, _, _ in encontradas] == ["coordenadas"]
+    config = encontradas[0][2]["config"]
+    assert config == {"rol": 1, "estrategia": 1, "formato": 3, "estilo": 3, "cierre": 3,
+                      "temperatura": 0.0}
