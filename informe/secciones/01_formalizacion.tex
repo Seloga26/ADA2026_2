@@ -65,14 +65,40 @@ una medición. El caché hace repetibles las consultas ya hechas. Por eso la var
 relevante no viene del modelo sino de qué instancias se miden, en coherencia con el
 análisis de la sección~\ref{sec:reduccion}.
 
-\paragraph{Entrada y tamaño.} El mismo espacio $(L,k_1,\dots,k_L)$, el lote de instancias
-$I$, el presupuesto $B$ y la semilla. El tamaño vuelve a depender de $L$, de los $k_i$ y de $n$.
+\paragraph{Entrada y tamaño.} El lote de instancias $I$, el presupuesto $B$, la semilla y un
+conjunto de configuraciones candidatas, que admite dos representaciones distintas. El
+tamaño de la entrada depende de cuál se use.
+
+\begin{itemize}
+  \item \emph{Catálogo implícito}, como en la parte 1: se dan $(L,k_1,\dots,k_L)$ y las
+  candidatas son todo $\conf=\prod_i\{0,\dots,k_i-1\}$. La entrada ocupa
+  $O(\sum_ik_i)$ símbolos, pero $|\conf|=\prod_ik_i$ crece de forma exponencial en $L$. El
+  algoritmo recorre $\conf$ a través de su estructura, una ranura a la vez, sin
+  enumerarlo. Así trabajan el exacto (sección~\ref{sec:exacto}) y la búsqueda por
+  coordenadas (sección~\ref{sec:aproximados}). Su costo se expresa en $|\conf|$, $L$, $k_i$ y $n$.
+  \item \emph{Lista explícita de brazos}: se da una lista $C'=(c_1,\dots,c_K)$ de $K$
+  configuraciones ya construidas, y la entrada ocupa $\Theta(K\cdot L)$ símbolos. El algoritmo no usa
+  la estructura por ranuras: cada $c_j$ es un brazo y tirar de él es evaluar $c_j$ en una
+  instancia que aún no tiene. Así trabajan el reparto uniforme y UCB1
+  (sección~\ref{sec:reparto}). Su costo se expresa en $K$ y en las consultas, no en $|\conf|$.
+\end{itemize}
+
+Pasar del catálogo a la lista no es gratis: escribir $C'=\conf$ exige $\prod_ik_i$
+configuraciones, una cantidad exponencial en el tamaño del catálogo. Por eso los métodos de
+reparto se aplican a una lista corta de finalistas, $K\ll|\conf|$, que sale de una búsqueda
+anterior; en este proyecto son las $K=117$ configuraciones que evaluó la búsqueda por
+coordenadas (D25). El tamaño de la entrada es entonces $(K,n,B)$ y no $(L,k_1,\dots,k_L,n,B)$.
 
 \paragraph{Contabilidad de $B$.} $B$ cuenta las generaciones nuevas por (configuración,
-instancia, semilla) (D11). Una terna ya generada y guardada en el caché no se cobra.
+instancia, semilla) (D11). Una terna ya generada y guardada en el caché no se cobra. $B$ es
+un límite de toda la campaña, no de cada ejecución: desde la segunda entrega lo aplica un
+contador persistente y compartido por todas las sesiones, que cobra cada terna antes de
+consultar al modelo (D23).
 
 \paragraph{Salida.} Las consultas $m_j$ por configuración $c_j$ y una configuración
-ganadora $c^*$.
+ganadora $c^*$. Con la lista explícita, $j$ recorre los $K$ brazos y $c^*\in C'$. Con el
+catálogo implícito, $j$ recorre $\conf$, pero solo las configuraciones visitadas tienen
+$m_j>0$; las demás no se escriben.
 
 \paragraph{Objetivo y restricciones.} Maximizar $\Acc(c^*)$ sujeto a $\sum_j m_j\le B$,
 con $m_j$ entero y $0\le m_j\le n$: como el caché no cobra lo ya generado, una
