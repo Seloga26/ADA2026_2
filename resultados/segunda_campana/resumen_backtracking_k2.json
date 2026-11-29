@@ -1,0 +1,43 @@
+{
+ "k_por_ranura": 2,
+ "subcatalogo": {
+  "rol": [
+   1,
+   2
+  ],
+  "estrategia": [
+   1,
+   4
+  ],
+  "formato": [
+   3,
+   6
+  ],
+  "estilo": [
+   3,
+   7
+  ],
+  "cierre": [
+   3,
+   1
+  ]
+ },
+ "configuraciones": 32,
+ "ganadora": {
+  "rol": 1,
+  "estrategia": 1,
+  "formato": 3,
+  "estilo": 3,
+  "cierre": 3,
+  "temperatura": 0.0
+ },
+ "precision": 0.2,
+ "generaciones_nuevas": 2200,
+ "estadisticas": {
+  "nodos": 63,
+  "hojas": 32,
+  "podas_parciales": 0,
+  "abandonos": 0
+ },
+ "segundos": 5114.7
+}
