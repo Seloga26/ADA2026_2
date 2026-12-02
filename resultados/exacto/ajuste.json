@@ -18,10 +18,37 @@
   "backtracking_estructural": 1.189,
   "peor": 1.0
  },
+ "tiempo_frente_a_n": {
+  "segundos_fb": 0.829,
+  "segundos_bt": 1.004,
+  "segundos_peor": 0.977
+ },
  "frente_a_C": {
   "fuerza_bruta": 1.0,
   "backtracking": 0.523,
   "backtracking_estructural": 0.28,
   "peor": 1.0
+ },
+ "tiempo_frente_a_C": {
+  "segundos_fb": 0.993,
+  "segundos_bt": 0.591,
+  "segundos_peor": 1.064
+ },
+ "tiempo_lineal_frente_a_n": {
+  "segundos_fb": {
+   "a": 0.00023535,
+   "b": 0.00122083,
+   "r2": 0.9954
+  },
+  "segundos_bt": {
+   "a": 0.00082288,
+   "b": -0.00110488,
+   "r2": 0.9985
+  },
+  "segundos_peor": {
+   "a": 0.00141642,
+   "b": -9.363e-05,
+   "r2": 0.9994
+  }
  }
 }

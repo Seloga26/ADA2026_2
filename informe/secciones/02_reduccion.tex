@@ -95,6 +95,16 @@ obtiene $m\ge 2\,818$ consultas por configuración, unos $92{,}3$ millones en to
 supera las $100$ instancias de búsqueda y muestra que una garantía uniforme sobre todo el
 espacio es inviable: la búsqueda debe concentrar el presupuesto.
 
+La cota de la unión se toma sobre el conjunto de candidatas que el algoritmo compara, y aquí
+pesa la representación de la sección~\ref{sec:formalizacion}. Sobre el catálogo implícito
+completo el término es $\ln(2|\conf|/\delta)$, que crece con $L$. Sobre una lista explícita de
+$K$ brazos es $\ln(2K/\delta)$, que no depende de $|\conf|$. Con los $K=117$ finalistas de la
+búsqueda, $\varepsilon=0{,}05$ y $\delta=0{,}05$ hacen falta $m\ge1\,691$ consultas por brazo,
+$197\,847$ en total: siguen sin caber en $100$ instancias, y con $n=100$ el error uniforme
+alcanzable es $\varepsilon\approx0{,}21$ (frente a $0{,}27$ sobre todo $\conf$). Por eso el
+reparto adaptativo de la sección~\ref{sec:reparto} no busca estimar bien todos los brazos,
+sino gastar las consultas en los que pueden ser el mejor.
+
 Dos límites completan el análisis. Sobre el lote fijo de $100$ instancias, con temperatura
 $0$, medir todas da la precisión exacta en ese lote, con resolución de un punto porcentual, pero no
 garantiza nada fuera de él. Por otro lado, para una configuración fijada antes de mirar los

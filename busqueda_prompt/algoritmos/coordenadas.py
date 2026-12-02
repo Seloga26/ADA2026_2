@@ -56,7 +56,7 @@ class _Registro:  # clase auxiliar; el "_" inicial indica que es de uso interno 
 def resolver(oraculo, ranuras, opciones, instancias, semilla=1, presupuesto=None,
              arranques=1, max_pasadas=2, temperatura=0.0, semilla_busqueda=0,
              orden_ranuras=None, historial=None, ruta_historial=None, mostrar=None,
-             opciones_excluidas=None, motivo=None):
+             opciones_excluidas=None, motivo=None, ruta_registro=None):
     """Devuelve la mejor config hallada entre todos los arranques.
 
     `historial` (lista) recibe una fila por evaluación con las columnas de
@@ -67,6 +67,9 @@ def resolver(oraculo, ranuras, opciones, instancias, semilla=1, presupuesto=None
     `opciones_excluidas` ({ranura: opciones}) descarta opciones que el análisis de
     fallos mostró inútiles: ni se prueban ni se usan al arrancar. `motivo` es el
     texto de esa decisión; queda escrito en la columna `decision` al inicio.
+
+    `ruta_registro` guarda en un archivo lo ya cobrado, para que varias ejecuciones
+    compartan un único contador de B (ver `OraculoContado`).
     """
     # --- Validación de argumentos: fallar pronto y con mensaje claro ---
     if arranques < 1 or max_pasadas < 1:  # sin al menos un arranque y una pasada no hay búsqueda
@@ -87,7 +90,8 @@ def resolver(oraculo, ranuras, opciones, instancias, semilla=1, presupuesto=None
         raise ValueError("opciones_excluidas deja una ranura sin opciones")
 
     # Un solo contador para todos los arranques: no cobra dos veces la misma (config, instancia, semilla).
-    contado = OraculoContado(oraculo, presupuesto)
+    # Con ruta_registro, el contador es además el de otras ejecuciones que usan el mismo archivo.
+    contado = OraculoContado(oraculo, presupuesto, ruta_registro)
     # Si no pasaron lista de historial se crea una nueva; así evitamos el error clásico del argumento mutable por defecto.
     registro = _Registro(ruta_historial, historial if historial is not None else [], mostrar)
     mejor_global = None  # guardará la tupla (precisión, config) de la mejor config vista en todos los arranques

@@ -4,8 +4,9 @@
 
 El exacto es un backtracking con cota (D3, D5). Está en el módulo
 \texttt{backtracking.py} de \texttt{busqueda\_prompt/algoritmos}, se comprobó contra la fuerza bruta y
-se midió con el modelo sintético (D7). Con el modelo real no se ejecutó: esta sección no
-reporta ninguna precisión real ni afirma un óptimo global o de un subcatálogo.
+se midió con el modelo sintético (D7): generaciones y tiempo real frente a $n$ y a $|\conf|$.
+Con el modelo real se ejecutó sobre un subcatálogo de 32 configuraciones (D24); el resultado
+es el óptimo de ese subcatálogo, no un óptimo global.
 
 \subsection{Descripción}
 
@@ -80,7 +81,7 @@ sintéticas, con conflictos, con ruido y con la cota estructural, la ganadora y 
 coinciden con las de la fuerza bruta. También comprueban, en 10 casos sintéticos, que $U$ nunca
 queda por debajo de los aciertos reales en ninguna asignación parcial.
 
-\subsection{Costo $T(n)$}
+\subsection{\texorpdfstring{Costo $T(n)$}{Costo T(n)}}
 
 El costo se mide en generaciones, como en la sección~\ref{sec:aproximados}: cada vez que se
 pregunta si $p$ cumple $x_j$ se hace una generación (D11).
@@ -105,6 +106,28 @@ hojas evalúan sus $n$ instancias.
 En el mejor caso, si la primera configuración cumple todo, $a^*=n$ y las demás se abandonan
 antes de su primera generación: el costo es $n$. Ambos extremos están cubiertos por pruebas
 automáticas. Con $U$, cada nodo interno suma $O(n\cdot|R|)$ operaciones sin generaciones.
+
+Entre los dos extremos, lo que decide cuánto ahorra la cota D5 es la precisión de la óptima.
+
+\begin{proposicion}[Límite del ahorro de la cota D5]\label{prop:limite-d5}
+Sea $a^\circ$ el máximo de aciertos en $\conf$. Sin $U$, el algoritmo~\ref{alg:backtracking}
+hace al menos $|\conf|\cdot(n-a^\circ)$ generaciones, también si revisa la cota solo cada
+$b$ instancias. En particular, si $a^\circ\le(1-\varepsilon)\,n$ para una constante
+$\varepsilon>0$, el costo es $\Theta(|\conf|\cdot n)$, y el ahorro frente a la fuerza bruta
+es a lo sumo una fracción $a^\circ/n$, la precisión de la óptima.
+\end{proposicion}
+\begin{proof}
+Una configuración se abandona antes de su paso $j$ solo si $a+(n-j+1)\le a^*$. Allí lleva
+$j-1$ generaciones, de las cuales $j-1-a$ son fallos, y la condición equivale a
+$j-1-a\ge n-a^*$. Como $a^*\le a^\circ$ siempre, toda configuración abandonada gastó al
+menos $n-a^\circ$ generaciones, y una que no se abandona gasta $n$. Revisar la cota cada $b$
+instancias solo retrasa el abandono. Sumando sobre las $|\conf|$ hojas sale la cota inferior,
+y con el teorema~\ref{teo:exacto-costo}, el orden $\Theta(|\conf|\cdot n)$.
+\end{proof}
+
+La proposición explica los dos regímenes que se observan abajo. En el sintético la óptima
+cumple en promedio entre el 30 y el 97\,\% de las instancias según el punto, y la cota ahorra
+hasta el 86\,\%; con el modelo real la óptima cumple el 20\,\% y la cota no ahorró nada.
 
 Con $L$ y los $k_i$ como parte de la entrada, $|\conf|=\prod_ik_i\ge2^L$ crece de forma
 exponencial, lo cual es coherente con la NP-dureza de la sección~\ref{sec:reduccion}: la poda
@@ -169,15 +192,119 @@ Estas pendientes describen este generador y estos parámetros; no son una garant
 $L$ con densidad fija, cada instancia se cubre con más facilidad y la precisión máxima sube,
 lo que favorece la poda, y la serie frente a $|\conf|$ no es monótona (512 gastó menos que
 256). El peor caso, que se midió con el oráculo sin aciertos, mantiene la pendiente $1$ en
-los dos ejes. Los tiempos de pared fueron de $0{,}004$ a $0{,}09$ s por ejecución y siguen a
-las generaciones; con el modelo real dominan las generaciones.
+los dos ejes.
 
-\subsection{Alcance con el modelo real}
+\subsection{\texorpdfstring{Tiempo real frente a $n$}{Tiempo real frente a n}}
 
-Con $1{,}99$ s por generación medidos en T4, el peor caso del espacio completo serían
-$3\,276\,800$ generaciones, unos 75 días de GPU. En un subcatálogo con las 3 mejores opciones
-por ranura (243 configuraciones, D8) el peor caso serían $24\,300$ generaciones, unas 13 h, y
-con 2 por ranura (32 configuraciones), $3\,200$, cerca de 1,8 h. Ninguno se ejecutó en esta
-entrega, porque el presupuesto $B=14\,400$ se dedicó a la búsqueda por coordenadas (D17). Un
-óptimo de subcatálogo solo sería óptimo en ese subcatálogo, y el subcatálogo mismo saldría de
-la búsqueda, no de una demostración.
+El mismo barrido mide el tiempo de pared de una ejecución completa de la fuerza bruta, del
+backtracking con la cota D5 y del peor caso, en la máquina local con Python 3.12. Cada
+tiempo se mide como lo hace \texttt{timeit}: la ejecución se repite hasta acumular al menos
+$0{,}1$ s, se promedia y se toma el menor de 5 de esos promedios, que es la medida menos
+afectada por otros procesos; después se promedian las 5 semillas. Las columnas son
+\texttt{segundos\_fb}, \texttt{segundos\_bt} y \texttt{segundos\_peor} de los mismos CSV.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.48\textwidth, xlabel={$n$}, ylabel={segundos por ejecución},
+  title={$|\conf|=256$ fijo}, legend pos=north west, legend style={font=\scriptsize},
+  ymin=0, scaled y ticks=false,
+  yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2}]
+\addplot+[mark=square*] table[x=n, y=segundos_fb, col sep=comma]{../resultados/exacto/barrido_n.csv};
+\addplot+[mark=*] table[x=n, y=segundos_bt, col sep=comma]{../resultados/exacto/barrido_n.csv};
+\addplot+[mark=diamond*] table[x=n, y=segundos_peor, col sep=comma]{../resultados/exacto/barrido_n.csv};
+\addplot[dashed, domain=0:100, samples=2] {0.00141642*x - 0.00009363};
+\legend{fuerza bruta, cota D5, peor caso, recta del peor caso}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{loglogaxis}[
+  width=0.48\textwidth, xlabel={$|\conf|$}, ylabel={segundos por ejecución},
+  title={$n=50$ fijo}, legend pos=north west, legend style={font=\scriptsize},
+  log basis x=2, log basis y=10]
+\addplot+[mark=square*] table[x=C, y=segundos_fb, col sep=comma]{../resultados/exacto/barrido_c.csv};
+\addplot+[mark=*] table[x=C, y=segundos_bt, col sep=comma]{../resultados/exacto/barrido_c.csv};
+\addplot+[mark=diamond*] table[x=C, y=segundos_peor, col sep=comma]{../resultados/exacto/barrido_c.csv};
+\legend{fuerza bruta, cota D5, peor caso}
+\end{loglogaxis}
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Tiempo de pared & pendiente en $n$ & $R^2$ de $a\,n+b$ & pendiente en $|\conf|$ \\
+\midrule
+Fuerza bruta & $0{,}83$ & $0{,}995$ & $0{,}99$ \\
+Backtracking con cota D5 & $1{,}00$ & $0{,}999$ & $0{,}59$ \\
+Peor caso & $0{,}98$ & $0{,}999$ & $1{,}06$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Contraste con $T(n)$.} El teorema~\ref{teo:exacto-costo} predice, con $|\conf|$
+fijo, un tiempo $|\conf|\cdot(c_1n+c_0)$: lineal en $n$ con un término fijo por hoja. Las
+tres series se ajustan a una recta con $R^2\ge0{,}995$; la del peor caso tiene pendiente
+$a\approx1{,}4$ ms por unidad de $n$, unos $5{,}5\,\mu$s por generación con
+$|\conf|=256$, y corta casi en el origen (recta punteada). La pendiente
+log-log de la fuerza bruta, $0{,}83$, es menor que 1 por ese término fijo: hace una llamada
+al oráculo por configuración con todo el lote, así que su costo fijo por hoja pesa más con
+$n$ pequeño; en la recta aparece como un corte $b>0$. El backtracking hace una llamada por
+instancia para poder revisar la cota, y por eso su constante por generación es unas
+$5{,}6$ veces la de la fuerza bruta aunque el número de generaciones del peor caso sea el
+mismo. Frente a $|\conf|$, el tiempo sigue a las generaciones: pendiente cercana a 1 en la
+fuerza bruta y el peor caso, y $0{,}59$ con la cota D5, como las $0{,}52$ de sus generaciones.
+
+Con el oráculo sintético una generación cuesta microsegundos; con el modelo real cuesta
+segundos, y el costo de Python por generación, del orden de microsegundos, queda muy por
+debajo del 0,01\,\% del tiempo. Por eso, con el modelo real, el tiempo es en la práctica el
+número de generaciones por los segundos de cada una, y las gráficas de generaciones son las
+que lo predicen.
+
+\subsection{Ejecución con el modelo real}
+
+En el espacio completo, el peor caso serían $3\,276\,800$ generaciones, unos 75 días de T4 a
+$1{,}99$ s cada una. Por eso, con el modelo real, el exacto corre sobre un subcatálogo (D8,
+D24): para cada ranura, las 2 opciones con la mayor precisión observada en la primera
+campaña, ordenadas de mejor a peor. El subcatálogo es
+$\{1,2\}\times\{1,4\}\times\{3,6\}\times\{3,7\}\times\{3,1\}$ para rol, estrategia, formato,
+estilo y cierre: 32 configuraciones, de las cuales 10 ya estaban en el caché. La
+configuración congelada de la primera entrega es su primera hoja. Se evaluó sobre las 100
+instancias de búsqueda, con la cota revisada cada 20 instancias y el contador persistente de
+D23. La ejecución está en la celda S4 de \texttt{notebooks/busqueda\_segunda\_entrega.ipynb}
+y su resumen, en \texttt{resultados/segunda\_campana/resumen\_backtracking\_k2.json}.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Dato & Valor \\
+\midrule
+Configuraciones del subcatálogo & 32 \\
+Nodos visitados y hojas & 63 y 32 \\
+Configuraciones abandonadas por la cota D5 & 0 \\
+Generaciones nuevas (las otras 1\,000 salieron del caché) & 2\,200 \\
+Tiempo total en Colab & 5\,115 s (85 min) \\
+Segundos por generación nueva & $2{,}33$ \\
+Ganadora (rol, estrategia, formato, estilo, cierre) & $(1,1,3,3,3)$ \\
+Precisión en búsqueda & 20\,\% (20 de 100) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Lectura.} La ganadora es la misma configuración que eligió la búsqueda por
+coordenadas en la primera entrega: dentro del subcatálogo ninguna configuración la supera
+estrictamente. Como el algoritmo conserva la primera ante un empate, esto no descarta que otra
+configuración del subcatálogo también tenga 20 aciertos. El árbol se recorrió completo y no
+hubo ningún abandono, como predice la proposición~\ref{prop:limite-d5}: con $a^\circ=20$,
+abandonar exige acumular 80 fallos, y como la cota se revisa cada 20 instancias, la única
+oportunidad era llegar a la instancia 80 sin ningún acierto. La corrida real quedó en el peor
+caso, $\Theta(|\conf'|\cdot n)$, y el tiempo, $2\,200\times2{,}33$ s, es el número de
+generaciones nuevas por el costo de cada una. Los $2{,}33$ s por generación son algo más que
+los $1{,}99$ s medidos con una sola configuración en T4; como inferencia, el costo varía con
+la longitud de las respuestas de cada configuración, y no se registró qué GPU asignó Colab
+en esta corrida.
+
+El resultado es el óptimo del subcatálogo, no un óptimo global: el subcatálogo sale de los
+datos de la primera campaña, no de una demostración. Con 3 opciones por ranura (243
+configuraciones) el costo serían unas $20\,100$ generaciones nuevas, cerca de 13 h de GPU a ese ritmo, que
+no se ejecutaron porque la GPU se dedicó primero a la segunda campaña de coordenadas.

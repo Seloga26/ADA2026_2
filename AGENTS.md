@@ -135,6 +135,13 @@ Se tomaron sin posibilidad de nueva consulta a la docente.
 | **D16** | Rutas: `entrega.json` en la raíz, `notebooks/busqueda.ipynb`, `notebooks/evaluacion.ipynb` y `docs/manual_tecnico.md`. La configuración debe ser la misma en los tres primeros. | La guía exige coherencia entre ellos. |
 | **D17** | Búsqueda real: `B = 14 400` generaciones, con dos arranques de hasta 2 pasadas cada uno. Un tercer arranque solo si sobra GPU antes del congelamiento. | Medido: 1,99 s por generación en T4, unas 4 h por arranque. El subcatálogo no entra en esta entrega. |
 | **D18** | Tope de 3 pasadas por arranque (`MAX_PASADAS = 3`) en los dos arranques. Aprobada el 2026-11-05, después de ejecutarlos. | El arranque 0 usó una tercera pasada como verificación y quedó dentro de B; D17 decía hasta 2. No cambió ninguna corrida. |
+| **D19** | Carpetas de entrega, según el monitor (2026-11-28): `primera-entrega/coordenadas/entrega.json` (el de la primera entrega, sin cambiar su contenido) y `segunda-entrega/<algoritmo>/entrega.json`. `notebooks/evaluacion.ipynb` encuentra y evalúa todas las de `segunda-entrega/`, sin editar celdas. Reemplaza la ruta de `entrega.json` fijada en D16. | Lo pidió el monitor: una carpeta por entrega y un `entrega.json` por algoritmo. |
+| **D20** | `segunda-entrega/` lleva cuatro algoritmos: `backtracking`, `coordenadas`, `reparto_uniforme` y `ucb1`. | Cada uno elige su configuración; juntar uniforme y UCB1 escondería la comparación que exige el enunciado (Algoritmo 4). |
+| **D21** | Cada configuración congelada se valida con `validar` una sola vez, después de congelarla, y la validación nunca se usa para elegir entre algoritmos. Si una configuración ya se validó, se reutiliza ese resultado. | Extiende D12 a varias entregas sin desgastar la validación. |
+| **D22** | Las 263 instancias "descartadas" de `datos_visibles.json` no se usan. | El repositorio base las separa a propósito y nadie autorizó usarlas. |
+| **D23** | Contador de B persistente y compartido (`OraculoContado(..., ruta_registro=...)`): un archivo en Drive, cobra cada terna antes de consultar y se siembra con lo generado en la primera campaña. Segunda campaña de coordenadas: `B₂ = 14 400` generaciones nuevas, arranques nuevos al azar y sin exclusiones, `MAX_PASADAS = 3`. | Corrige la observación de la primera entrega sobre el contador por arranque, con una ejecución real. Los arranques independientes miden el riesgo de óptimos locales. |
+| **D24** | Backtracking con el modelo real sobre el subcatálogo de las 3 mejores opciones por ranura según la mayor precisión observada en la primera campaña (243 configuraciones); si la GPU no alcanza, 2 por ranura (32). Se reporta como "óptimo del subcatálogo". | Concreta D8; el caché hace gratis lo ya evaluado. |
+| **D25** | Uniforme frente a UCB1: los brazos son las 117 configuraciones evaluadas en la primera campaña (lista explícita). La comparación con datos reales repite los resultados por instancia ya guardados, sin generaciones nuevas; el barrido de tamaños se hace con el oráculo sintético. | Muchas repeticiones reales a costo cero de GPU, y conecta con la observación sobre la representación de C. |
 
 ---
 
@@ -166,7 +173,7 @@ ADA2026_2/
     contratos.py, sintetico.py, contado.py
     algoritmos/           fuerza_bruta, backtracking, coordenadas, reparto_uniforme, ucb1
     experimentos/         medir.py (las gráficas las dibuja LaTeX con pgfplots)
-  entrega.json
+  primera-entrega/, segunda-entrega/   un entrega.json por algoritmo: <entrega>/<algoritmo>/entrega.json (D19)
   notebooks/              medicion_velocidad.ipynb, busqueda.ipynb, evaluacion.ipynb
   tests/
   resultados/
