@@ -130,3 +130,22 @@ def test_coordenadas_entrega_la_misma_configuracion_de_la_primera_entrega():
     segunda = cargar_entrega("segunda-entrega/coordenadas/entrega.json")
     assert segunda["config"] == primera["config"]
     assert segunda["semana"] == 11
+
+
+def test_matriz_del_subcatalogo_real_confirma_al_backtracking():
+    import itertools
+    sub = subcatalogo(RUTAS_REALES, 2)
+    matriz = leer_matriz("resultados/segunda_campana/matriz_subcatalogo_k2.csv")
+    esperadas = {clave_config(dict(zip(RANURAS, v), temperatura=0.0))
+                 for v in itertools.product(*(sub[r] for r in RANURAS))}
+    assert set(matriz) == esperadas and all(len(v) == 100 for v in matriz.values())
+    with open("resultados/segunda_campana/resumen_backtracking_k2.json", encoding="utf-8") as f:
+        resumen = json.load(f)
+    aciertos = {k: sum(v.values()) for k, v in matriz.items()}
+    mejor = max(aciertos.values())
+    assert [k for k, a in aciertos.items() if a == mejor] == [clave_config(resumen["ganadora"])]
+    assert mejor / 100 == resumen["precision"]
+    # las 117 de la primera campaña que están en el subcatálogo dan lo mismo en las dos matrices
+    for clave, (_, precision) in configs_de_historiales(RUTAS_REALES).items():
+        if clave in aciertos:
+            assert aciertos[clave] / 100 == precision
