@@ -1,0 +1,28 @@
+{
+ "{\"cierre\": 3, \"estilo\": 3, \"estrategia\": 1, \"formato\": 3, \"rol\": 1, \"temperatura\": 0.0}": {
+  "config": {
+   "rol": 1,
+   "estrategia": 1,
+   "formato": 3,
+   "estilo": 3,
+   "cierre": 3,
+   "temperatura": 0.0
+  },
+  "precision": 0.184,
+  "n": 87,
+  "aciertos": 16,
+  "fallos_por_familia": {
+   "last_word:last_word_sent": 6,
+   "punctuation:punctuation_dot": 6,
+   "copy:repeat_phrase": 5,
+   "combination:repeat_prompt": 5,
+   "keywords:no_adjacent_consecutive": 4,
+   "letters:letter_counting": 4,
+   "last_word:last_word_answer": 4,
+   "length_constraints:nth_paragraph_first_word": 3
+  },
+  "fecha": "2026-11-01",
+  "algoritmo": "coordenadas",
+  "nota": "Validación de la primera entrega (D12). La precisión es la impresa (18.4 %); los aciertos son 0,184 · 87 = 16, un cálculo propio. Solo se imprimieron las 8 familias con más fallos. Copia ejecutada: resultados/validacion/busqueda_validado_2026-11-01.ipynb."
+ }
+}

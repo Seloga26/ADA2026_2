@@ -76,6 +76,58 @@ def leer_matriz(ruta):
     return matriz
 
 
+def leer_validaciones(ruta):
+    """Registro de validaciones (D21): {clave_config: datos}. Vacío si el archivo no existe."""
+    if not os.path.exists(ruta):
+        return {}
+    with open(ruta, encoding="utf-8") as archivo:
+        return json.load(archivo)
+
+
+def escribir_validaciones(ruta, registro):
+    """Reescribe el registro completo de forma atómica: un corte deja el anterior o el nuevo."""
+    temporal = f"{ruta}.tmp"
+    with open(temporal, "w", encoding="utf-8") as archivo:
+        json.dump(registro, archivo, ensure_ascii=False, indent=1)
+        archivo.write("\n")
+        archivo.flush()
+        os.fsync(archivo.fileno())
+    os.replace(temporal, ruta)
+
+
+def validar_entregas(oraculo, entregas, ruta_registro, confirmar=False, fecha=None):
+    """Valida cada configuración entregada una sola vez (D21).
+
+    `entregas` es la salida de `buscar_entregas`. Una configuración que ya está en el
+    registro no se vuelve a validar: se reutiliza su resultado. Una nueva se valida con
+    `oraculo.validar(config, n=None)` solo si `confirmar` es True, y el resultado se guarda
+    en el registro antes de seguir con la siguiente. Devuelve una lista de
+    (algoritmo, config, datos o None si quedó pendiente).
+    """
+    from collections import Counter
+
+    registro = leer_validaciones(ruta_registro)
+    filas = []
+    for algoritmo, _, entrega in entregas:
+        config = entrega["config"]
+        clave = clave_config(config)
+        if clave not in registro and confirmar:
+            resultado = oraculo.validar(config, n=None)
+            fallos = Counter(t["violo"] for t in resultado.trazas)
+            registro[clave] = {
+                "config": config,
+                "precision": resultado.precision,
+                "n": resultado.n,
+                "aciertos": resultado.n - len(resultado.trazas),
+                "fallos_por_familia": dict(fallos.most_common()),
+                "fecha": fecha,
+                "algoritmo": algoritmo,
+            }
+            escribir_validaciones(ruta_registro, registro)
+        filas.append((algoritmo, config, registro.get(clave)))
+    return filas
+
+
 def escribir_entrega(carpeta, algoritmo, config, semana, grupo="ADAG1"):
     """Escribe `<carpeta>/<algoritmo>/entrega.json` (D19) y lo valida al releerlo."""
     from busqueda_prompt.entrega import cargar_entrega

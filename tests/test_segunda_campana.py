@@ -70,3 +70,63 @@ def test_escribir_entrega_valida(tmp_path):
     entrega = escribir_entrega(tmp_path, "backtracking", config, semana=11)
     assert entrega["config"] == {k: v for k, v in config.items() if k != "extra"}
     assert (tmp_path / "backtracking" / "entrega.json").exists()
+
+
+class _OraculoValidacion:
+    """Oráculo falso que solo cuenta las llamadas a `validar`."""
+
+    def __init__(self):
+        self.llamadas = []
+
+    def validar(self, config, n=None):
+        from busqueda_prompt.contratos import Resultado
+        self.llamadas.append(clave_config(config))
+        trazas = [{"id": i, "violo": "familia:a" if i % 2 else "familia:b"} for i in range(8)]
+        return Resultado(precision=0.2, trazas=trazas, n=10)
+
+
+def _entrega(config):
+    return {"grupo": "ADAG1", "semana": 11, "config": config}
+
+
+def test_validar_entregas_valida_cada_config_una_sola_vez(tmp_path):
+    from busqueda_prompt.experimentos.segunda_campana import leer_validaciones, validar_entregas
+    a = {"rol": 1, "estrategia": 1, "formato": 3, "estilo": 3, "cierre": 3, "temperatura": 0.0}
+    b = dict(a, rol=2)
+    entregas = [("backtracking", "", _entrega(a)), ("coordenadas", "", _entrega(a)),
+                ("ucb1", "", _entrega(b))]
+    ruta = tmp_path / "validaciones.json"
+    oraculo = _OraculoValidacion()
+
+    sin_confirmar = validar_entregas(oraculo, entregas, ruta)
+    assert oraculo.llamadas == [] and all(d is None for _, _, d in sin_confirmar)
+
+    filas = validar_entregas(oraculo, entregas, ruta, confirmar=True, fecha="2026-12-05")
+    assert oraculo.llamadas == [clave_config(a), clave_config(b)]
+    assert filas[0][2] is filas[1][2]
+    assert filas[2][2]["aciertos"] == 2 and filas[2][2]["fallos_por_familia"] == {
+        "familia:a": 4, "familia:b": 4}
+
+    validar_entregas(oraculo, entregas, ruta, confirmar=True)  # otra corrida: nada nuevo
+    assert len(oraculo.llamadas) == 2
+    assert set(leer_validaciones(ruta)) == {clave_config(a), clave_config(b)}
+
+
+def test_la_validacion_de_la_primera_entrega_se_reutiliza():
+    from busqueda_prompt.entrega import buscar_entregas
+    from busqueda_prompt.experimentos.segunda_campana import validar_entregas
+    oraculo = _OraculoValidacion()
+    copia = "resultados/validacion/validaciones.json"
+    entregas = [e for e in buscar_entregas(".") if e[0] in ("backtracking", "coordenadas")]
+    assert [e[0] for e in entregas] == ["backtracking", "coordenadas"]
+    filas = validar_entregas(oraculo, entregas, copia, confirmar=False)
+    assert oraculo.llamadas == []
+    assert all(d["precision"] == 0.184 and d["n"] == 87 for _, _, d in filas)
+
+
+def test_coordenadas_entrega_la_misma_configuracion_de_la_primera_entrega():
+    from busqueda_prompt.entrega import cargar_entrega
+    primera = cargar_entrega("primera-entrega/coordenadas/entrega.json")
+    segunda = cargar_entrega("segunda-entrega/coordenadas/entrega.json")
+    assert segunda["config"] == primera["config"]
+    assert segunda["semana"] == 11
