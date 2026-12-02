@@ -1,0 +1,14 @@
+{
+ "arranque": 2,
+ "ganadora": {
+  "rol": 5,
+  "estrategia": 6,
+  "formato": 0,
+  "estilo": 2,
+  "cierre": 3,
+  "temperatura": 0.0
+ },
+ "precision": 0.18,
+ "generaciones_nuevas_acumuladas": 10500,
+ "B2": 14400
+}
