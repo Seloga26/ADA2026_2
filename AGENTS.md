@@ -199,57 +199,49 @@ su interior y lanza `PresupuestoAgotado`.
 
 ## 8. Estado actual del repositorio
 
-Última actualización: jueves 2026-11-05, cierre de la primera entrega en `docs/cierre-entrega`.
+Última actualización: miércoles 2026-12-02, en `main`.
 Antes de seguir, ejecuta `git fetch origin`, `git log origin/main --oneline -5` y `git branch -r`:
-Dylber pudo haber subido trabajo.
+el otro integrante pudo haber subido trabajo.
 
-**Entrega:** viernes 2026-11-06 (se movió desde el lunes 2026-11-02). Se entregan el enlace al
-repositorio y el PDF del informe. `entrega.json`: grupo `ADAG1`, semana `6`, confirmada.
+**Entrega final:** lunes 2026-12-07. Primera entrega: etiqueta `primera-entrega` (`ea7d479`),
+score del test privado 0,139456. Hasta la entrega final, Sebastián integra en `main` sin PR por
+la fecha (excepciones registradas en la bitácora); Dylber revisa los commits después.
+
+**GPU:** todo lo que use GPU lo corre Sebastián, con unidades de Colab Pay As You Go de su
+cuenta personal, sobre la carpeta de Drive `oraculo_ada` (caché, registros y salidas).
 
 ### Hecho y verificado
 
-| Tarea | Estado | Evidencia |
+| Tarea | Evidencia |
+|---|---|
+| Retroalimentación, observación 1 (catálogo implícito frente a lista explícita) | Secciones 01 y 02 del informe; tabla de la página 3 |
+| Retroalimentación, observación 2 (contador persistente y compartido) | `contado.py` con `ruta_registro`, 8 pruebas; segunda campaña: 14 400 de 14 400 en 3 sesiones y 2 cuentas; sección 6.5 con proposición; manual 3.2 |
+| Carpetas de entrega (D19) | `primera-entrega/coordenadas/`, `segunda-entrega/{backtracking,coordenadas}/`; el notebook de evaluación evalúa todas |
+| Exacto con el modelo real (D24) | Subcatálogo de 32: ganadora la congelada, 20 %, 2 200 generaciones, 0 abandonos (`resultados/segunda_campana/resumen_backtracking_k2.json`) |
+| Tiempo real frente a n del exacto | `medir.py` (como `timeit`), R² de 0,995 a 0,999; sección 03 con la proposición del límite de la cota D5 |
+| Segunda campaña de coordenadas (D23) | Arranque 2: 18 % (paró por el tope de pasadas); arranque 3: 14 % (cortado por B₂); `resultados/segunda_campana/` |
+| Matriz por instancia (D25) | `matriz_por_instancia.csv`: 117 × 100, coincide con los historiales |
+| Validación D21 | `resultados/validacion/validaciones.json` (la congelada, 18,4 %); tarea `"validar"` del notebook de la segunda campaña |
+| Pruebas | `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider` (en la máquina de Sebastián `uv run` falla) |
+
+### Pendiente
+
+| Tarea | Responsable | Fecha |
 |---|---|---|
-| Archivos base | Listo | Idénticos a `4d8358d` |
-| Código y pruebas | Listo | 174 pruebas pasan (`.venv/Scripts/python.exe -m pytest`; en la máquina de Sebastián `uv run` falla con "uv trampoline failed to canonicalize script path") |
-| S5: velocidad en Colab | Listo | `resultados/velocidad.json`: 1,99 s por generación, 5,77 GB |
-| Búsqueda real (D5 a D9) | Listo | Dos arranques; unión de 117 configuraciones y 11 700 generaciones de B = 14 400; validación una sola vez: 18,4 % sobre 87 |
-| Configuración congelada | Listo | rol 1, estrategia 1, formato 3, estilo 3, cierre 3, temperatura 0.0; etiqueta `config-congelada` (`6e5d003`) |
-| `entrega.json` | Listo | En `main`; pasa `cargar_entrega` |
-| `notebooks/busqueda.ipynb` | Listo | Probado en Colab; guarda la salida real de B6 y el resultado de la validación, que remite a `resultados/validacion/` |
-| `notebooks/evaluacion.ipynb` | Listo (S14) | 2026-11-05: Colab limpio con T4 sobre `main` en `e964219`; corrieron todas las celdas sin editar, con 8 instancias de búsqueda como datos de prueba (0 de 8 aciertos). El ejemplo del README y las 174 pruebas también pasaron en ese clon |
-| Exacto (B5) | Listo con el sintético | `backtracking.py` con cota D5 y cota estructural; barridos en `resultados/exacto/`; sección 03. Con el modelo real no se ejecutó |
-| Informe | Compila sin advertencias | Secciones 01 a 07, ficha de identificación y anexo de decisiones; 18 páginas |
-| Manual técnico | Listo | `docs/manual_tecnico.md`, enlazado desde el README |
-
-Los cambios del 2026-11-05 sobre partes de Dylber (secciones 01 y 04, manual y notebook de
-búsqueda) están en commits separados; Dylber los revisa después de la entrega. Detalle en la
-bitácora, registro del 2026-11-05.
-
-### Pendiente antes de entregar (Sebastián)
-
-1. Crear la etiqueta `primera-entrega` y subirla.
-2. Entregar el enlace y `informe/informe_primera_entrega.pdf`.
-
-### Pendiente después de la entrega
-
-- Dylber: revisar los commits de `docs/cierre-entrega` y aceptar la sección 05.
-- D12: revisar la reducción entre los dos.
-- Siguiente etapa: reparto uniforme frente a UCB1 y, si hay GPU, el exacto en un subcatálogo (D8).
+| Uniforme frente a UCB1 (B7): código, pruebas, barrido sintético, repetición sobre la matriz real, sección 05 con T(n) y la cota de Auer et al., y sus `entrega.json` | Dylber | viernes 4, 6 p. m. |
+| Barrido sintético de coordenadas para la sección 04 (B6) | Dylber | viernes 4 |
+| Manual técnico (B13), salvo la sección 3.2, que ya actualizó Sebastián | Dylber | sábado 5 |
+| Colab: `"matriz_subcatalogo"`, `"validar"` de las entregas nuevas y prueba del notebook de evaluación desde un clon limpio | Sebastián | sábado 5 |
+| Informe: integrar las secciones 04 y 05, conclusiones y PDF final | Sebastián | sábado 5 y domingo 6 |
+| README, carpeta de entrega y etiqueta `entrega-final` | Sebastián | domingo 6 |
+| Sustentación: repasar juntos la reducción (D12) y simulacro cronometrado | Los dos | domingo 6 |
 
 ### Riesgos abiertos
 
-- Datos privados: si traen familias que no estén en IFEvalG, `oraculo.py` lanza `KeyError` y el
-  notebook de evaluación no carga verificadores extra. No se ha podido confirmar.
-- `notebooks/evaluacion.ipynb` clona `main`: todo debe estar en `main` antes de S14.
-- La velocidad sale de una sola configuración; otras pueden tardar más.
-
-### Pendientes del equipo
-
-- Fechas de las demás etapas del cronograma.
-- Política de declaración de herramientas de apoyo: por definir.
-
----
+- Si uniforme y UCB1 no llegan, la observación 1 queda descrita sin algoritmo que use la lista explícita.
+- Datos privados con familias fuera de IFEvalG: `oraculo.py` lanzaría `KeyError`. No se ha podido confirmar.
+- `notebooks/evaluacion.ipynb` clona `main`: todo debe estar en `main` antes de la prueba final.
+- Colab gratuito y Pay As You Go cortan sesiones inactivas: pestaña visible y equipo sin suspenderse.
 
 ## 9. Mantenimiento de esta guía
 
