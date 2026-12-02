@@ -292,9 +292,15 @@ Precisión en búsqueda & 20\,\% (20 de 100) \\
 \end{center}
 
 \paragraph{Lectura.} La ganadora es la misma configuración que eligió la búsqueda por
-coordenadas en la primera entrega: dentro del subcatálogo ninguna configuración la supera
-estrictamente. Como el algoritmo conserva la primera ante un empate, esto no descarta que otra
-configuración del subcatálogo también tenga 20 aciertos. El árbol se recorrió completo y no
+coordenadas en la primera entrega. Como el algoritmo conserva la primera ante un empate, se
+revisó aparte si alguna otra tenía también 20 aciertos: la matriz de aciertos por instancia
+de las 32 configuraciones, sacada del caché sin generaciones nuevas (celda S6,
+\ruta{resultados/segunda_campana/matriz_subcatalogo_k2.csv}), muestra que es la única con
+20\,\%, y por tanto el óptimo único del subcatálogo. Le siguen dos con 19\,\%,
+$(1,1,6,7,3)$ y $(1,1,3,7,3)$, y una con 17\,\%; el resto va de 3 a 15\,\%, con media
+10{,}8\,\%. Las cinco mejores ya estaban entre las evaluadas por coordenadas en la primera
+campaña, y la mejor de las 22 que el exacto evaluó por primera vez llega a 14\,\%: el exacto
+confirmó lo que coordenadas había encontrado, pero no lo mejoró. El árbol se recorrió completo y no
 hubo ningún abandono, como predice la proposición~\ref{prop:limite-d5}: con $a^\circ=20$,
 abandonar exige acumular 80 fallos, y como la cota se revisa cada 20 instancias, la única
 oportunidad era llegar a la instancia 80 sin ningún acierto. La corrida real quedó en el peor
