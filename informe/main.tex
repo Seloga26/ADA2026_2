@@ -14,10 +14,13 @@
 Grupo y subproyecto & ADAG1, Proyecto Oráculo \\
 Integrantes & Sebastián López y Dylber Cabrera \\
 Repositorio & \url{https://github.com/Seloga26/ADA2026_2} \\
-Versión entregada & rama \texttt{main}, etiqueta \texttt{primera-entrega} \\
-Archivos de ADAG1 & \texttt{entrega.json}, \texttt{notebooks/busqueda.ipynb},
-\texttt{notebooks/evaluacion.ipynb} \\
-Manual técnico & \texttt{docs/manual\_tecnico.md} \\
+Versión entregada & rama \texttt{main}, etiqueta \texttt{entrega-final} (la primera
+entrega es la etiqueta \texttt{primera-entrega}) \\
+Archivos de ADAG1 & \ruta{segunda-entrega/<algoritmo>/entrega.json},
+\ruta{primera-entrega/coordenadas/entrega.json},
+\ruta{notebooks/busqueda_segunda_entrega.ipynb}, \ruta{notebooks/busqueda.ipynb},
+\ruta{notebooks/evaluacion.ipynb} \\
+Manual técnico & \ruta{docs/manual_tecnico.md} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -26,6 +29,47 @@ Las decisiones del proyecto se citan por su identificador (D1, D2, \dots); el an
 resume.
 
 \tableofcontents
+\newpage
+
+\section*{Atención a la retroalimentación de la primera entrega}
+\addcontentsline{toc}{section}{Atención a la retroalimentación de la primera entrega}
+
+La primera entrega cumplió todos los criterios, con dos observaciones. La tabla resume qué
+se cambió por cada una y dónde se comprueba; la tercera fila es una indicación del monitor
+sobre la organización de los archivos.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}}
+\toprule
+Observación & Cambio & Dónde se comprueba \\
+\midrule
+En la parte 2 de la formalización falta distinguir el catálogo implícito de la lista
+explícita de brazos. &
+La parte 2 define las dos representaciones de $\conf$: el catálogo implícito, de tamaño
+$O(\sum_ik_i)$, que recorren el exacto y la búsqueda por coordenadas, y la lista explícita
+de $K$ brazos, de tamaño $\Theta(K\cdot L)$, que reparten uniforme y UCB1 ($K=117$). La
+salida $m_j$ y la cota de la unión se dan para cada una. &
+Secciones~\ref{sec:formalizacion} (parte 2) y~\ref{sec:reduccion} (cota de la unión);
+D25 \\
+\addlinespace
+$B$ se controló con un contador por arranque y el total se auditó después; falta un
+contador persistente y compartido. &
+\texttt{OraculoContado} lleva un registro en archivo, compartido por todas las sesiones, que
+cobra cada terna antes de consultar; la proposición~\ref{prop:contador} demuestra que no se puede pasar de $B$.
+La segunda campaña lo usó con el modelo real: dos arranques, tres sesiones de Colab y dos
+cuentas sumaron $14\,400$ de $14\,400$, y el código cortó el último arranque en el tope. &
+Subsección~\ref{sec:segunda-campana}; \ruta{busqueda_prompt/contado.py};
+\ruta{tests/test_contado_persistente.py}; \ruta{resultados/segunda_campana/}; D23 \\
+\addlinespace
+Indicación del monitor: un \ruta{entrega.json} por algoritmo, en carpetas por entrega. &
+\ruta{primera-entrega/coordenadas/entrega.json} conserva el de la primera entrega sin
+cambios; \ruta{segunda-entrega/<algoritmo>/entrega.json} tiene uno por algoritmo, y el
+notebook de evaluación los encuentra y evalúa todos sin editar celdas. &
+\ruta{notebooks/evaluacion.ipynb}; \ruta{busqueda_prompt/entrega.py}; D19, D20 \\
+\bottomrule
+\end{tabular}
+\end{center}
 \newpage
 
 \input{secciones/01_formalizacion}
