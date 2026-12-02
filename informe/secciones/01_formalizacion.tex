@@ -125,8 +125,10 @@ Temperatura & fija en $0{,}0$ \\
 Lote de búsqueda & 100 instancias de \texttt{datos\_visibles.json} \\
 Métrica & $\Acc$, todo-o-nada \\
 Modelo y semilla & \texttt{qwen17b}, semilla 1 \\
-Presupuesto & $B=14\,400$ generaciones (D17) \\
-Validación & 87 instancias, una sola vez sobre la configuración elegida \\
+Presupuesto & $B=14\,400$ generaciones por campaña (D17, D23) \\
+Exacto con el modelo real & subcatálogo de 32 configuraciones (D24) \\
+Brazos de uniforme y UCB1 & las 117 configuraciones de la primera campaña (D25) \\
+Validación & 87 instancias, una vez por configuración congelada (D21) \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -134,7 +136,8 @@ Validación & 87 instancias, una sola vez sobre la configuración elegida \\
 La validación se usa solo después de elegir la configuración: si interviniera en la
 elección, dejaría de ser una prueba independiente.
 
-\paragraph{Fuera de esta entrega.} El backtracking se implementó y se midió solo con el
-modelo sintético (sección~\ref{sec:exacto}). Quedan fuera el reparto uniforme frente a UCB1
-y el exacto sobre un subcatálogo con el modelo real (D17). Successive Halving se descartó y
+\paragraph{Alcance.} Con el modelo real se ejecutaron la búsqueda por coordenadas, en dos
+campañas (sección~\ref{sec:experimentos}), y el exacto sobre un subcatálogo
+(sección~\ref{sec:exacto}). El reparto uniforme y UCB1 se comparan repitiendo los aciertos
+por instancia ya guardados, sin generaciones nuevas (D25). Successive Halving se descartó y
 no se implementa (D4).

@@ -2,17 +2,20 @@
 \section{Proceso de optimización y resultados}
 \label{sec:experimentos}
 
-Esta sección describe la búsqueda real que produjo \texttt{entrega.json}, con el modelo
-\texttt{qwen17b}. Cada resultado remite a la celda del notebook de búsqueda
-(\texttt{notebooks/busqueda.ipynb}, secciones B1 a B7) o a un archivo de
-\texttt{resultados/}. Lo comprobado y lo que es hipótesis se distinguen en cada caso. En
+Esta sección describe las dos campañas de búsqueda real con el modelo \texttt{qwen17b}. La
+primera produjo la configuración de la primera entrega
+(\ruta{primera-entrega/coordenadas/entrega.json}); la segunda
+(subsección~\ref{sec:segunda-campana}) repite la búsqueda por coordenadas con el contador
+persistente y compartido que pidió la retroalimentación. Cada resultado remite a una celda
+de un notebook (\ruta{notebooks/busqueda.ipynb}, secciones B1 a B7, y
+\ruta{notebooks/busqueda_segunda_entrega.ipynb}, secciones S1 a S7) o a un archivo de
+\ruta{resultados/}. Lo comprobado y lo que es hipótesis se distinguen en cada caso. En
 todo el texto, \emph{mejor encontrada} no significa óptima.
 
-\subsection{Método, parámetros y parada}
+\subsection{Primera campaña: método, parámetros y parada}
 
-Se usó una sola técnica, la búsqueda por coordenadas de la sección~\ref{sec:aproximados}
-(D3), con dos arranques de puntos de partida distintos. No se compararon otros métodos con
-el modelo real.
+En la primera campaña se usó una sola técnica, la búsqueda por coordenadas de la
+sección~\ref{sec:aproximados} (D3), con dos arranques de puntos de partida distintos.
 
 \begin{center}
 \begin{tabular}{p{0.38\textwidth}p{0.52\textwidth}}
@@ -21,7 +24,7 @@ Parámetro & Valor \\
 \midrule
 Modelo, temperatura, semilla & \texttt{qwen17b}, $0{,}0$, semilla $1$ (D2) \\
 Espacio & 5 ranuras de 8 opciones, $|\conf|=32\,768$ \\
-Lote de búsqueda & 100 instancias de \texttt{datos\_visibles.json} \\
+Lote de búsqueda & 100 instancias de \ruta{datos_visibles.json} \\
 Presupuesto & $B=14\,400$ generaciones nuevas (D11, D17) \\
 Tope de pasadas & $P=3$ en los dos arranques (D18) \\
 Orden de ranuras & Arranque 0: rol, estrategia, formato, estilo, cierre. Arranque 1: formato, rol, estilo, estrategia, cierre \\
@@ -42,7 +45,7 @@ teorema~\ref{teo:optimo-local}); llegar a $P$ pasadas; o agotar $B$, caso en que
 devuelve la mejor configuración vista. Los dos arranques pararon por convergencia.
 
 \paragraph{Reproducibilidad.} El punto de partida de cada arranque lo fija una semilla.
-Cada paso se escribe en un CSV (\texttt{resultados/busqueda/historial\_arranque\_*.csv}) con
+Cada paso se escribe en un CSV (\ruta{resultados/busqueda/historial_arranque_*.csv}) con
 la configuración, su precisión, la mejor hasta ahí, las generaciones acumuladas y la
 decisión (acepta o descarta). La celda B6 recalcula desde esos CSV los conteos y falla si no
 coinciden con los registrados.
@@ -112,12 +115,19 @@ generaciones de pruebas del caché y $11$ de un diagnóstico hecho en otra cuent
 cuentan, el total es $11\,731$ (81{,}5\,\%). La validación ($87$) no entra en $B$. En
 cualquier lectura el gasto queda por debajo de $14\,400$.
 
+En esta campaña, cada sesión de Colab llevó su propio contador en memoria, que volvía a cero
+al reanudar; el código no impuso $B$ sobre los dos arranques juntos y el total se comprobó
+después, con los historiales. La retroalimentación de la primera entrega señaló esa
+debilidad: el cumplimiento de $B$ quedó auditado, no garantizado. La segunda campaña la
+corrige con un contador persistente y compartido
+(subsección~\ref{sec:segunda-campana}).
+
 \subsection{Trazas de fallos y decisiones derivadas}
 
 Tras el arranque 0 se analizó en qué instancias fallaba su mejor configuración
 ($80$ de $100$), por familia de restricción y por la primera restricción violada, y con eso
-se recortó el espacio del arranque 1 (celdas B5; \texttt{resultados/busqueda/fallos\_*.txt}
-y \texttt{analisis\_busqueda.md}). Con la mejor encontrada de cada arranque, $27$ familias
+se recortó el espacio del arranque 1 (celdas B5; \ruta{resultados/busqueda/fallos_*.txt}
+y \ruta{analisis_busqueda.md}). Con la mejor encontrada de cada arranque, $27$ familias
 fallan siempre y $23$ de ellas son comunes; las primeras restricciones violadas más
 frecuentes también coinciden (\texttt{last\_word:last\_word\_sent}, \texttt{copy:copy} y
 \texttt{new:copy\_span\_idx}).
@@ -141,7 +151,7 @@ excluida superó el 15\,\% frente al 20\,\%, así que las exclusiones no habría
 su mejor; eso se midió solo en ese contexto.
 
 \paragraph{Vecindad completa del arranque 1 (experimento posterior).} La salida y el código
-están en \texttt{resultados/busqueda/vecindad\_arranque\_1.txt}. Tras congelar la
+están en \ruta{resultados/busqueda/vecindad_arranque_1.txt}. Tras congelar la
 configuración se evaluaron los $35$ vecinos por una ranura de la mejor del arranque 1
 (rol 1, estrategia 7, formato 3, estilo 5, cierre 3, 17\,\%), sin las exclusiones. Los $20$
 ya evaluados salieron del caché; los $15$ restantes costaron a lo sumo $1\,500$ generaciones,
@@ -181,10 +191,10 @@ La configuración se congeló el 1 de noviembre de 2026 por una regla fijada ant
 la de mayor precisión en búsqueda entre las mejores de cada arranque (20\,\% frente a
 17\,\%). Esa diferencia de tres puntos está dentro del ruido; la elección sale de la
 regla, no de una diferencia demostrada. Quedó con el registro y las huellas de los archivos
-fuente en \texttt{docs/bitacora/2026-10.md} y con la etiqueta \texttt{config-congelada}.
+fuente en \ruta{docs/bitacora/2026-10.md} y con la etiqueta \texttt{config-congelada}.
 
 Después se invocó \texttt{oraculo.validar(config, n=None)} \textbf{una sola vez} (celda B7;
-copia ejecutada en \texttt{resultados/validacion/busqueda\_validado\_2026-11-01.ipynb}). El
+copia ejecutada en \ruta{resultados/validacion/busqueda_validado_2026-11-01.ipynb}). El
 resultado fue:
 
 \begin{center}
@@ -217,6 +227,97 @@ evaluación final: el test de la docente es privado y puede traer familias de re
 ausentes de los datos visibles, que quedan fuera del alcance del equipo. La validación no se
 repite ni se usa para elegir (D12).
 
+\subsection{Segunda campaña: contador persistente y compartido}
+\label{sec:segunda-campana}
+
+\paragraph{Mecanismo} (D23; \ruta{busqueda_prompt/contado.py}). \texttt{OraculoContado}
+recibe la ruta de un registro en Drive: un archivo con una línea por terna
+(configuración, instancia, semilla) cobrada. Al crearse, lee el registro; antes de cada
+consulta calcula las ternas nuevas, las que no están en él, y si no caben en el tope lanza
+\texttt{PresupuestoAgotado} sin consultar. Si caben, las escribe en el registro y fuerza la
+escritura a disco, y solo después consulta al oráculo. Todas las sesiones y todos los
+arranques de la campaña usan el mismo archivo. Antes de empezar, el registro se sembró con
+las $11\,700$ ternas de la primera campaña, que ya estaban en el caché, así que el tope es
+$11\,700+B_2$ con $B_2=14\,400$ generaciones nuevas.
+
+\begin{proposicion}\label{prop:contador}
+Si en cada momento hay a lo sumo una sesión usando el registro y nadie lo edita a mano, el
+número de ternas distintas generadas en la campaña es a lo sumo $B_2$, sin importar en
+cuántas sesiones se reparta ni dónde se corte cada una.
+\end{proposicion}
+\begin{proof}
+El registro solo crece, y una terna entra en él antes de que el oráculo la genere. Una terna
+ya registrada nunca se vuelve a escribir, porque las nuevas se calculan contra el registro
+leído del archivo al iniciar la sesión y actualizado en memoria al escribir. La escritura
+solo ocurre si el total resultante cabe en $11\,700+B_2$, así que el registro nunca supera
+ese tope. Toda terna generada en la campaña está, entonces, en el registro y fuera de las
+$11\,700$ sembradas. Un corte entre el cobro y la generación deja una terna cobrada y no
+generada: el error va siempre hacia contar de más, nunca de menos.
+\end{proof}
+
+La hipótesis de una sola sesión a la vez se cumplió por procedimiento: las corridas fueron
+consecutivas. El cobro es por terna, como fija D11; si una sesión se corta antes de que el
+caché guarde una respuesta, la GPU la vuelve a generar al reanudar, pero el registro no la
+cobra otra vez.
+
+\paragraph{Ejecución} (celda S5). Dos arranques nuevos, al azar, sin exclusiones, con las
+ranuras en su orden natural y $P=3$ pasadas como tope. El arranque 2 se repartió en dos
+sesiones de Colab: la primera se desconectó por inactividad y la segunda se ejecutó con otra
+cuenta de Google, que veía la misma carpeta de Drive. El arranque 3 corrió en una tercera
+sesión.
+
+\begin{center}
+\begin{tabular}{p{0.36\textwidth}p{0.25\textwidth}p{0.25\textwidth}}
+\toprule
+ & Arranque 2 & Arranque 3 \\
+\midrule
+Punto de partida (rol, estr., formato, estilo, cierre) & 4, 0, 0, 1, 5 & 3, 3, 3, 4, 0 \\
+Precisión de partida & 10\,\% & 6\,\% \\
+Configuración final & 5, 6, 0, 2, 3 & 4, 3, 3, 7, 3 \\
+Precisión final (búsqueda) & 18\,\% & 14\,\% \\
+Pasadas & 3 (tope; la tercera aceptó un cambio) & 1 completa y 5 pasos de la segunda \\
+Parada & tope de pasadas & presupuesto agotado \\
+Configuraciones distintas evaluadas & 105 & 40 \\
+Generaciones nuevas de $B_2$ & $10\,500$ & $3\,900$ \\
+Cambios aceptados & 6 & 6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Evidencia del contador.} Está en \ruta{resultados/segunda_campana/}:
+\begin{itemize}
+  \item \ruta{registro_coordenadas.jsonl} tiene $26\,100$ líneas, todas distintas:
+  $11\,700$ sembradas más $14\,400$ de $B_2$. El tope se alcanzó exacto y el código no dejó
+  pasarlo: el arranque 3 se cortó a mitad de su segunda pasada y devolvió la mejor
+  configuración vista, como en la condición de parada de la primera campaña.
+  \item El historial del arranque 2 hasta el corte (\ruta{historial_arranque_2_corte1.csv})
+  termina con $18\,200$ generaciones acumuladas, y al reanudar el registro marcaba $18\,300$:
+  la diferencia, $100$, es la configuración que se estaba evaluando al cortarse, cobrada antes
+  de generarse. En la sesión reanudada, los $67$ pasos ya hechos se repitieron desde el caché
+  con las mismas configuraciones y precisiones, y el contador siguió en $18\,300$ durante
+  ellos y durante el paso 68, el que se había cobrado antes del corte; subió a $18\,400$ con
+  el paso 69, el primero nuevo. Nada se cobró dos veces.
+  \item El exacto sobre el subcatálogo (sección~\ref{sec:exacto}) llevó su propio registro,
+  con $13\,900$ líneas: las mismas $11\,700$ sembradas más sus $2\,200$ generaciones nuevas.
+  Su gasto no se descuenta de $B_2$. Es el archivo \ruta{registro_backtracking.jsonl}.
+\end{itemize}
+
+\paragraph{Lectura.} Los cuatro arranques de coordenadas terminaron en configuraciones
+distintas, con 20, 17, 18 y 14\,\%. Los arranques 2 y 3 son independientes del 0 y del 1 y
+de las trazas de fallos, así que confirman con el modelo real lo que dice la
+sección~\ref{sec:aproximados}: el resultado depende del punto de partida, cada arranque se
+queda en un óptimo local por ranura (o antes, si lo corta el tope de pasadas o el
+presupuesto) y no hay razón de aproximación garantizada. El 18\,\% del arranque 2 no está
+verificado como óptimo local: su tercera pasada aceptó estrategia 6 y la ranura rol no se
+volvió a revisar después de ese cambio.
+
+\paragraph{Configuración de \ruta{segunda-entrega/coordenadas/}.} Con varios arranques,
+la búsqueda por coordenadas devuelve la mejor configuración final según la precisión en
+búsqueda (sección~\ref{sec:aproximados}). Entre los cuatro arranques es la misma de la
+primera entrega, rol 1, estrategia 1, formato 3, estilo 3, cierre 3, con 20\,\%; la elección
+no usa la validación (D21), y su resultado de validación, 18{,}4\,\%, se reutiliza sin volver
+a llamar a \texttt{validar}.
+
 \subsection{Límites}
 
 \begin{itemize}
@@ -232,7 +333,9 @@ repite ni se usa para elegir (D12).
   \item La premisa de excluir la estrategia 3 resultó falsa: llegó a 15\,\% en la pasada 3
   del arranque 0 y a 12\,\% como vecino del arranque 1. Eso no cambia la configuración
   ganadora.
-  \item Solo hay dos arranques, y no se midió la variabilidad entre semillas.
+  \item Hay cuatro arranques: dos en cada campaña, y solo los de la segunda son independientes
+  entre sí y de las trazas. El arranque 3 lo cortó el presupuesto, así que su 14\,\% no es un
+  óptimo local. No se midió la variabilidad entre semillas del modelo.
   \item La velocidad ($1{,}99$ s por generación) se midió con una sola configuración; en la
   corrida del exacto sobre el subcatálogo fue de $2{,}33$ s.
   \item Los barridos de $T(n)$, en generaciones y en tiempo real, se hicieron para el exacto
@@ -250,13 +353,18 @@ repite ni se usa para elegir (D12).
 \toprule
 Elemento & Ubicación en el repositorio \\
 \midrule
-Configuración entregada & \texttt{entrega.json} (grupo ADAG1) \\
-Notebook de búsqueda & \texttt{notebooks/busqueda.ipynb}, celdas B1 a B7 \\
-Notebook de evaluación & \texttt{notebooks/evaluacion.ipynb} \\
-Historiales y resúmenes & \texttt{resultados/busqueda/} \\
-Análisis de fallos & \texttt{resultados/busqueda/analisis\_busqueda.md} \\
-Copia de la validación & \texttt{resultados/validacion/} \\
-Registro del congelamiento & \texttt{docs/bitacora/2026-10.md} \\
+Primera entrega & \ruta{primera-entrega/coordenadas/entrega.json} \\
+Entrega final & \ruta{segunda-entrega/<algoritmo>/entrega.json} \\
+Notebooks de búsqueda & \ruta{notebooks/busqueda.ipynb} (B1 a B7), \\
+ & \ruta{notebooks/busqueda_segunda_entrega.ipynb} (S1 a S7) \\
+Notebook de evaluación & \ruta{notebooks/evaluacion.ipynb} \\
+Historiales y resúmenes & \ruta{resultados/busqueda/} (primera campaña), \\
+ & \ruta{resultados/segunda_campana/} (segunda) \\
+Registros de $B$ & \ruta{resultados/segunda_campana/registro_*.jsonl} \\
+Acierto por instancia & \ruta{resultados/segunda_campana/}\ruta{matriz_por_instancia.csv} \\
+Análisis de fallos & \ruta{resultados/busqueda/analisis_busqueda.md} \\
+Copia de la validación & \ruta{resultados/validacion/} \\
+Registro del congelamiento & \ruta{docs/bitacora/2026-10.md} \\
 \bottomrule
 \end{tabular}
 \end{center}

@@ -11,6 +11,12 @@
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usepackage[hidelinks]{hyperref}
+\usepackage{array}
+% Rutas de archivos en monoespaciado que pueden partirse en / _ - . al final de una línea.
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\do\_\do\-\do\.}
+\makeatother
+\newcommand{\ruta}[1]{\nolinkurl{#1}}
 
 \graphicspath{{../resultados/}}
 

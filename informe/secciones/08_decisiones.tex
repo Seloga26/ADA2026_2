@@ -24,10 +24,16 @@ D4 & Successive Halving no se implementa: su costo supera el presupuesto y con p
 instancias iniciales casi todas las configuraciones darían 0\,\%. \\
 D5 & Cota del exacto: aciertos más instancias restantes; si no alcanza a la mejor, se
 abandona la configuración. \\
+D6 & Las cotas por estructura de reglas solo se usan con el modelo sintético; con el
+modelo real no se poda con supuestos. \\
 D7 & El exacto se mide con el modelo sintético; el modelo real da los resultados de
 precisión. \\
+D8 & Con el modelo real, el exacto corre en un subcatálogo y se reporta como óptimo del
+subcatálogo, nunca como óptimo global. \\
 D9 & Reducción desde 3-SAT en su versión de decisión, con $L$ y $k_i$ como parte de la
 entrada. \\
+D10 & Dos barridos del exacto: $n\in\{10,25,50,75,100\}$ con $|\conf|$ fijo, y
+$|\conf|=2^L$ con $n$ fijo. \\
 D11 & $B$ cuenta las generaciones nuevas por (configuración, instancia, semilla). \\
 D12 & La validación con 87 instancias se usa una sola vez, sobre la configuración ya
 elegida. \\
@@ -36,6 +42,19 @@ reducción. \\
 D17 & Búsqueda real con $B=14\,400$ generaciones y dos arranques. \\
 D18 & Tope de tres pasadas por arranque, el que se usó en los dos arranques (D17 preveía
 dos). Se aprobó después de ejecutarlos. \\
+D19 & Carpetas de entrega: \texttt{primera-entrega/coordenadas/entrega.json} y
+\texttt{segunda-entrega/<algoritmo>/entrega.json}, por indicación del monitor. \\
+D20 & La entrega final lleva un \texttt{entrega.json} por algoritmo: backtracking,
+coordenadas, reparto uniforme y UCB1. \\
+D21 & Cada configuración congelada se valida una sola vez, después de congelarla; la
+validación nunca se usa para elegir, y un resultado ya obtenido se reutiliza. \\
+D23 & Contador de $B$ persistente y compartido por todas las sesiones, que cobra antes de
+consultar; segunda campaña de coordenadas con $B_2=14\,400$ y arranques nuevos sin
+exclusiones. \\
+D24 & Exacto con el modelo real sobre las mejores opciones por ranura según la primera
+campaña: 2 por ranura (32 configuraciones). \\
+D25 & Los brazos de uniforme y UCB1 son las 117 configuraciones de la primera campaña; la
+comparación real repite sus aciertos por instancia, sin generaciones nuevas. \\
 \bottomrule
 \end{tabular}
 \end{center}
