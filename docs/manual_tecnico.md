@@ -92,6 +92,28 @@ tupla (config, instancia, semilla) no se había pedido; solo esas se cobran, igu
 caché del oráculo real. Si el lote completo no cabe en el presupuesto restante, lanza
 `PresupuestoAgotado` antes de consultar. Con `presupuesto=None` cuenta sin limitar.
 
+**Registro persistente (D23).** Con `ruta_registro=`, el contador deja de vivir solo en la
+memoria del proceso y se vuelve persistente y compartido:
+
+- El registro es un archivo de texto con una línea JSON por terna cobrada:
+  `[clave_config, id_instancia, semilla]`. En Colab vive en Drive, junto al caché.
+- Al crearse, `OraculoContado` lee el archivo; `consultas` es el total de ternas registradas,
+  de todas las sesiones anteriores.
+- Antes de cada consulta calcula las ternas nuevas. Si no caben en `presupuesto`, lanza
+  `PresupuestoAgotado` sin escribir nada. Si caben, las agrega al archivo y fuerza la escritura
+  a disco (`flush` y `os.fsync`), y **solo después** consulta al oráculo. Así, un corte de
+  Colab en cualquier momento puede dejar una terna cobrada y no generada (contar de más), pero
+  nunca una generada y no cobrada.
+- `leer_registro` ignora una última línea cortada a la mitad; `sembrar_registro` agrega las
+  ternas de historiales anteriores sin duplicar, y se puede llamar las veces que sea.
+- Todas las sesiones y todos los arranques que usan el mismo archivo comparten el mismo B,
+  con una condición: **una sola sesión a la vez**. El archivo no tiene bloqueo entre procesos.
+
+En la segunda campaña el registro de coordenadas se sembró con las 11 700 ternas de la
+primera y se usó con `presupuesto = 11 700 + B₂`. Los dos arranques nuevos, repartidos en tres
+sesiones de Colab, terminaron con 26 100 ternas: el tope exacto (informe, sección 6.5).
+Pruebas: `tests/test_contado_persistente.py`.
+
 El parámetro `presupuesto=` del oráculo real es un tope de memoria de GPU y **no es B**.
 B se aplica aquí (D11).
 
@@ -156,6 +178,7 @@ Parámetros principales de `resolver`:
 | `opciones_excluidas` | `{ranura: opciones}` que no se prueban ni se usan al partir. |
 | `motivo` | Texto de esa decisión; queda en la columna `decision` del historial. |
 | `ruta_historial` | CSV donde se agrega cada paso. |
+| `ruta_registro` | Registro persistente de B (sección 3.2). Sin él, el conteo vive solo en memoria. |
 
 Dos detalles de la implementación: la comparación `opción != actual` usa la opción
 *actual en ese momento*, así que tras aceptar un cambio la opción anterior se vuelve a
@@ -177,11 +200,14 @@ muestra, y el riesgo de óptimos locales se mide con varios arranques.
 
 Dentro de una llamada a `resolver`, el conteo de B usa un único `OraculoContado` para
 todos sus arranques: una (config, instancia, semilla) repetida entre ellos **no se cobra
-dos veces**. Ese registro vive en la memoria del proceso. En la búsqueda real cada
-arranque corrió en una sesión de Colab distinta, cada una con su propio contador, y al
-reanudar una sesión el contador vuelve a cero. Por eso el código no impuso B sobre los
-dos arranques juntos: el total de la unión frente a B = 14 400 se comprobó después con
-`resumir.py` (sección 6).
+dos veces**. Con `ruta_registro=` ese conteo se guarda en un archivo y lo comparten todas
+las sesiones (sección 3.2), así que B se cumple también entre arranques corridos en sesiones
+de Colab distintas y al reanudar tras un corte.
+
+Historia: en la primera campaña cada arranque corrió en su propia sesión con un contador en
+memoria, que volvía a cero al reanudar; el total frente a B = 14 400 se comprobó después con
+`resumir.py` (sección 6). La retroalimentación de la primera entrega lo señaló y la segunda
+campaña usa el registro persistente (D23).
 
 ## 4. Historial de la búsqueda (CSV)
 
