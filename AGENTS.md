@@ -142,6 +142,7 @@ Se tomaron sin posibilidad de nueva consulta a la docente.
 | **D23** | Contador de B persistente y compartido (`OraculoContado(..., ruta_registro=...)`): un archivo en Drive, cobra cada terna antes de consultar y se siembra con lo generado en la primera campaña. Segunda campaña de coordenadas: `B₂ = 14 400` generaciones nuevas, arranques nuevos al azar y sin exclusiones, `MAX_PASADAS = 3`. | Corrige la observación de la primera entrega sobre el contador por arranque, con una ejecución real. Los arranques independientes miden el riesgo de óptimos locales. |
 | **D24** | Backtracking con el modelo real sobre el subcatálogo de las 3 mejores opciones por ranura según la mayor precisión observada en la primera campaña (243 configuraciones); si la GPU no alcanza, 2 por ranura (32). Se reporta como "óptimo del subcatálogo". | Concreta D8; el caché hace gratis lo ya evaluado. |
 | **D25** | Uniforme frente a UCB1: los brazos son las 117 configuraciones evaluadas en la primera campaña (lista explícita). La comparación con datos reales repite los resultados por instancia ya guardados, sin generaciones nuevas; el barrido de tamaños se hace con el oráculo sintético. | Muchas repeticiones reales a costo cero de GPU, y conecta con la observación sobre la representación de C. |
+| **D26** | Reparto: B en {234, 585, 1 170, 2 340, 2 925, 5 850, 11 700} con 100 semillas de orden; gana la mayor precisión observada, luego más muestras, luego orden al azar con semilla. La entrega usa B = 2 340 y semilla 1, fijados antes de ver resultados. Aprobada por Dylber el 2026-12-04. | D25 no fijaba B, semillas ni desempate. 2 340 son 20 muestras por brazo en promedio. |
 
 ---
 
@@ -226,11 +227,15 @@ cuenta personal, sobre la carpeta de Drive `oraculo_ada` (caché, registros y sa
 
 ### Pendiente
 
+Hecho el viernes 4 en la rama `feat/reparto-ucb1`, **sin commit ni integrar en `main`**:
+uniforme y UCB1 (código, pruebas, barrido, repetición, sección 05, entregas), barrido de
+coordenadas (sección 04) y manual técnico. 258 pruebas pasan. Detalle en
+`docs/bitacora/2026-12.md`.
+
 | Tarea | Responsable | Fecha |
 |---|---|---|
-| Uniforme frente a UCB1 (B7): código, pruebas, barrido sintético, repetición sobre la matriz real, sección 05 con T(n) y la cota de Auer et al., y sus `entrega.json` | Dylber | viernes 4, 6 p. m. |
-| Barrido sintético de coordenadas para la sección 04 (B6) | Dylber | viernes 4 |
-| Manual técnico (B13), salvo la sección 3.2, que ya actualizó Sebastián | Dylber | sábado 5 |
+| Revisar, hacer commit e integrar `feat/reparto-ucb1` | Dylber y Sebastián | cuanto antes |
+| Línea cortada en el registro de B (ver bitácora del 2026-12-04) | Sebastián decide | sábado 5 |
 | Colab: `"matriz_subcatalogo"`, `"validar"` de las entregas nuevas y prueba del notebook de evaluación desde un clon limpio | Sebastián | sábado 5 |
 | Informe: integrar las secciones 04 y 05, conclusiones y PDF final | Sebastián | sábado 5 y domingo 6 |
 | README, carpeta de entrega y etiqueta `entrega-final` | Sebastián | domingo 6 |

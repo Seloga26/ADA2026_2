@@ -5,7 +5,7 @@
 > sea óptima.
 
 Materia: Análisis y Diseño de Algoritmos, 2026-2. Grupo `ADAG1`. Integrantes: Sebastián
-López y Dylber Cabrera. Las decisiones citadas (D1 a D18) están en
+López y Dylber Cabrera. Las decisiones citadas (D1 a D26) están en
 `AGENTS.md`, sección 5. El análisis teórico (formalización, reducción, costo y cotas) está
 en el informe, `informe/main.tex`.
 
@@ -19,7 +19,8 @@ fija (98 304 con las 3 temperaturas). La precisión es la fracción de instancia
 restricciones se cumplen todas (puntaje todo-o-nada).
 
 Salida del proyecto: una configuración y el historial de cómo se halló. El archivo
-`entrega.json` guarda esa configuración para el notebook de evaluación.
+Hay un `entrega.json` por algoritmo, que guarda esa configuración para el notebook de
+evaluación (sección 5.4).
 
 ## 2. Entorno
 
@@ -66,9 +67,17 @@ busqueda_prompt/
     fuerza_bruta.py   referencia exacta para espacios pequeños
     backtracking.py   exacto con cota D5 y cota estructural opcional
     coordenadas.py    búsqueda por coordenadas (aproximado)
+    reparto_uniforme.py  reparto uniforme de B entre K brazos
+    ucb1.py           UCB1 sobre los mismos brazos
   experimentos/
     medir.py          barridos del exacto con el oráculo sintético
-notebooks/            medicion_velocidad, busqueda, evaluacion
+    medir_aproximados.py  barridos de coordenadas, uniforme y UCB1
+    alcance_optimo.py     cuántas veces coordenadas llega al óptimo plantado
+    comparar_reparto.py   uniforme frente a UCB1 con los aciertos guardados
+    segunda_campana.py    subcatálogo, matriz, validaciones y escritura de entregas
+notebooks/            medicion_velocidad, busqueda, busqueda_segunda_entrega, evaluacion
+primera-entrega/      coordenadas/entrega.json
+segunda-entrega/      un entrega.json por algoritmo
 resultados/           busqueda/ (historiales y análisis), validacion/, velocidad.json
 tests/                pruebas automáticas
 informe/              fuente LaTeX del informe
@@ -122,6 +131,8 @@ B se aplica aquí (D11).
 Una instancia se cumple si la config cubre todas sus reglas. Admite conflictos entre
 opciones y ruido determinista por (semilla, config, instancia). Sirve para pruebas y
 barridos de tiempo en local (D7). Los resultados de precisión salen del modelo real.
+`generar_con_solucion` planta una config que cumple todas las instancias, así que el
+óptimo se conoce sin recorrer el espacio.
 
 ### 3.4 Fuerza bruta (`algoritmos/fuerza_bruta.py`)
 
@@ -209,6 +220,34 @@ memoria, que volvía a cero al reanudar; el total frente a B = 14 400 se comprob
 `resumir.py` (sección 6). La retroalimentación de la primera entrega lo señaló y la segunda
 campaña usa el registro persistente (D23).
 
+### 3.7 Reparto uniforme y UCB1 (`algoritmos/reparto_uniforme.py`, `ucb1.py`)
+
+`resolver(oraculo, configs, instancias, presupuesto, semilla=1, semilla_orden=0,
+ruta_registro=None)`, igual en los dos. `configs` es la lista explícita de brazos (sin
+repetidas). Tirar un brazo es evaluarlo en una instancia que aún no tiene (sin reposición).
+`semilla` es la del modelo; `semilla_orden` fija el orden de brazos e instancias.
+
+- **Uniforme:** una instancia a cada brazo por rondas.
+- **UCB1:** una tirada a cada brazo y después el de mayor `media + sqrt(2 ln t / m)`.
+- **Ganadora (D26):** mayor precisión observada; en empate, más muestras; si persiste, el
+  orden al azar de `semilla_orden`.
+
+Gastan `min(B, K·n)` generaciones. Costo sin el oráculo: uniforme O(K·n + K·L + B·L) y UCB1
+O(K·n + K·L + B·(K + L)). La cota de Auer et al. se cita como aproximación porque aquí no hay
+independencia (informe, sección 5). Pruebas: `tests/test_reparto.py`.
+
+Reproducir sin GPU:
+
+```
+uv run python -m busqueda_prompt.experimentos.comparar_reparto
+uv run python -m busqueda_prompt.experimentos.medir_aproximados
+uv run python -m busqueda_prompt.experimentos.alcance_optimo
+```
+
+El primero usa `resultados/segunda_campana/matriz_por_instancia.csv` (117 × 100), escribe
+`resultados/reparto/` y **reescribe** los `entrega.json` de `reparto_uniforme` y `ucb1` (B =
+2 340, semilla 1; el resultado es determinista).
+
 ## 4. Historial de la búsqueda (CSV)
 
 Cada paso se agrega al CSV abriéndolo y cerrándolo en cada fila, de modo que Drive lo
@@ -240,7 +279,13 @@ reinicia; después se ejecutan otra vez.
 |---|---|
 | `notebooks/medicion_velocidad.ipynb` | Mide cuánto tarda una generación del modelo real. |
 | `notebooks/busqueda.ipynb` | Búsqueda real por coordenadas, con registro, análisis de fallos y validación. |
-| `notebooks/evaluacion.ipynb` | Evalúa la config de `entrega.json` sobre datos de prueba. |
+| `notebooks/busqueda_segunda_entrega.ipynb` | Segunda campaña: exacto sobre el subcatálogo, coordenadas con B₂, matriz por instancia y validación. |
+| `notebooks/evaluacion.ipynb` | Evalúa todas las entregas de `segunda-entrega/` sobre datos de prueba, sin editar celdas. |
+
+El notebook de la segunda campaña se maneja con la variable `TAREA`: `backtracking`,
+`coordenadas`, `matriz`, `matriz_subcatalogo` o `validar`. Usa la carpeta de Drive
+`oraculo_ada` (caché y registros de B). `validar` no hace nada mientras
+`CONFIRMO_VALIDAR = False` y reutiliza lo ya validado (D21).
 
 Secciones de `notebooks/busqueda.ipynb` (los códigos se citan desde el informe):
 
@@ -294,22 +339,23 @@ Solo biblioteca estándar. Imprime configuraciones distintas por arranque y en l
 generaciones distintas de la unión frente a B, las 8 mejores y la precisión por opción,
 ranura y pasada. Si se pasa un valor esperado y no coincide, termina con código 1.
 
-### 5.4 `entrega.json`
+### 5.4 Carpetas de entrega y `entrega.json`
 
-Campos obligatorios: `grupo` (texto no vacío), `semana` (entero positivo) y `config`
-(las 5 ranuras con enteros de 0 a 7 y una `temperatura` de `TEMPERATURAS`).
-`busqueda_prompt.entrega.validar_entrega` lanza `ValueError` si algo no cumple.
-La misma configuración debe aparecer en `entrega.json` y en los dos notebooks (D16).
+Estructura pedida por el monitor (D19 y D20): `<entrega>/<algoritmo>/entrega.json`.
 
-Contenido actual:
+| Archivo | Config (rol, estrategia, formato, estilo, cierre) | Semana |
+|---|---|---|
+| `primera-entrega/coordenadas/entrega.json` | 1, 1, 3, 3, 3 | 6 |
+| `segunda-entrega/coordenadas/entrega.json` | 1, 1, 3, 3, 3 | 11 |
+| `segunda-entrega/backtracking/entrega.json` | 1, 1, 3, 3, 3 | 11 |
+| `segunda-entrega/reparto_uniforme/entrega.json` | 1, 1, 3, 5, 3 | 11 |
+| `segunda-entrega/ucb1/entrega.json` | 1, 1, 3, 5, 3 | 11 |
 
-```json
-{"grupo": "ADAG1", "semana": 6,
- "config": {"rol": 1, "estrategia": 1, "formato": 3, "estilo": 3, "cierre": 3, "temperatura": 0.0}}
-```
-
-El grupo `ADAG1` lo confirmó Dylber el 2026-11-02. La semana `6` es la semana del curso
-en que se entrega, según confirmó Sebastián el 2026-11-05.
+Todas usan temperatura 0.0 y grupo `ADAG1`. Campos obligatorios: `grupo` (texto no vacío),
+`semana` (entero positivo) y `config` (las 5 ranuras con enteros de 0 a 7 y una
+`temperatura` de `TEMPERATURAS`). `busqueda_prompt.entrega.validar_entrega` lanza
+`ValueError` si algo no cumple; `buscar_entregas` recorre una carpeta de entrega y
+`segunda_campana.escribir_entrega` escribe y valida un archivo.
 
 ## 6. Resultados de la búsqueda
 
@@ -351,29 +397,28 @@ fecha exacta de la ejecución no quedó registrada.
 
 ## 7. Validación
 
-- Las pruebas automáticas están en `tests/`. Con `uv run pytest` pasan **174 pruebas**
-  (comprobado el 2026-11-05). En Windows puede fallar el directorio temporal de pytest con
-  `PermissionError`; se resuelve con `uv run pytest --basetemp=<carpeta propia>`.
+- Las pruebas automáticas están en `tests/`. Con `uv run pytest` o
+  `.venv/Scripts/python.exe -m pytest` pasan **258 pruebas** (comprobado el 2026-12-04).
+  En Windows puede fallar el directorio temporal de pytest con `PermissionError`; se
+  resuelve con `--basetemp=<carpeta propia>`.
 - La validación con `oraculo.validar` (87 instancias) ya se usó **una sola vez**, sobre la
   configuración ya elegida (D12). Si se eligiera con validación, dejaría de ser prueba.
 - La nota final sale de un test privado con familias de restricciones que no están en
   los datos visibles. Si traen familias que no están en IFEvalG, `oraculo.py` lanza
   `KeyError` y el notebook de evaluación no carga verificadores extra; no se ha podido
   confirmar.
-- `notebooks/evaluacion.ipynb` se probó en Colab con T4 y modelo real, con un
-  `entrega.json` temporal y 8 instancias de búsqueda. Falta la prueba con el
-  `entrega.json` definitivo y con datos privados reales.
-- `notebooks/evaluacion.ipynb` clona `main`: `entrega.json` debe estar en `main` antes
-  de la prueba final.
+- `notebooks/evaluacion.ipynb` clona `main`: las entregas deben estar en `main` antes de la
+  prueba final. `PENDIENTE`: probarlo desde un clon limpio con las cuatro entregas.
+- `PENDIENTE`: validar (D21) la config nueva de uniforme y UCB1.
 
 ## 8. Límites y lo no desarrollado
 
 - **No se afirma óptimo global ni del subcatálogo.** La configuración es la mejor
   encontrada (D8, D17).
-- **El exacto solo se midió con el modelo sintético.** Con el modelo real no se ejecutó.
-- **Fuera de esta entrega:** reparto uniforme frente a UCB1 y el exacto sobre un
-  subcatálogo con el modelo real. Successive Halving se
-  descarta con justificación (D4).
+- **Exacto con el modelo real:** solo sobre un subcatálogo de 32 configuraciones (D24).
+- **Uniforme frente a UCB1** se compara repitiendo aciertos guardados de 117
+  configuraciones (D25), no con generaciones nuevas.
+- **No desarrollado:** Successive Halving, descartado con justificación (D4).
 - **Óptimos locales:** la búsqueda por coordenadas puede quedar en un óptimo local; con
   dos arranques solo se muestrea ese riesgo. Los dos arranques pararon por convergencia
   (el 0 en su pasada 3 y el 1 en la 2).
