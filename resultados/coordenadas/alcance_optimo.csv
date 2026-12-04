@@ -1,0 +1,7 @@
+caso,arranques,problemas,omitidas,alcanzan_optimo,precision_media
+pequeno,1,98,2,92,0.973
+pequeno,3,98,2,98,1.000
+pequeno,5,98,2,98,1.000
+proyecto,1,100,0,92,0.977
+proyecto,3,100,0,99,0.998
+proyecto,5,100,0,100,1.000

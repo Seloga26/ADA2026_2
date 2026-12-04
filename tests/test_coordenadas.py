@@ -119,3 +119,18 @@ def test_el_motivo_queda_escrito_en_decision(tmp_path):
     assert filas[0]["decision"].startswith("decide: fallan las listas")  # la decisión es la primera fila
     assert "excluidas=" in filas[0]["decision"] and "orden=" in filas[0]["decision"]  # y trae orden y exclusiones
     assert filas[1]["decision"] == "inicio"  # después viene el arranque normal
+
+
+def test_con_solucion_plantada_varios_arranques_casi_siempre_alcanzan_el_optimo():
+    from busqueda_prompt.sintetico import generar_con_solucion  # el óptimo es 1,0 por construcción
+    alcanzan = total = 0
+    for semilla in range(30):
+        try:
+            ranuras, oraculo, instancias, _ = generar_con_solucion(
+                OPCIONES, n=30, reglas=6, semilla=semilla, conflictos=2)
+        except ValueError:  # solución que cubre pocas reglas: no hay problema que medir
+            continue
+        r = coordenadas.resolver(oraculo, ranuras, OPCIONES, instancias, arranques=3, max_pasadas=3)
+        total += 1
+        alcanzan += r.precision == 1.0
+    assert alcanzan / total >= 0.9  # no es garantía teórica: medido en 98 de 98 problemas con 3 arranques

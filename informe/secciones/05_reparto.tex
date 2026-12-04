@@ -2,11 +2,168 @@
 \section{Comparación de reparto del presupuesto}
 \label{sec:reparto}
 
-La comparación entre el reparto uniforme y UCB1~\cite{auer2002} no se desarrolla en la
-primera entrega: ninguno de los dos está implementado y no hay resultados que reportar.
+Aquí $\conf$ es la lista explícita de $K=117$ brazos (D25): las configuraciones evaluadas en
+la primera campaña. Tirar el brazo $j$ es evaluarlo en una instancia que aún no tiene, en un
+orden al azar propio del brazo, es decir, muestreo \emph{sin reposición} sobre las $n$
+instancias. Los dos algoritmos (\ruta{reparto_uniforme.py} y \ruta{ucb1.py}) comparten el
+código que muestrea, cuenta y elige la ganadora, y solo difieren en qué brazo sigue.
 
-Successive Halving se descartó y no se implementa (D4). La tabla compara su costo sobre
-$|\conf|=32\,768$ con el de otras estrategias, en generaciones.
+\begin{itemize}
+  \item \textbf{Uniforme:} por rondas, una instancia a cada brazo, hasta gastar $B$.
+  \item \textbf{UCB1}~\cite{auer2002}: una tirada a cada brazo; después, con $t$ tiradas
+  hechas, se tira el brazo de mayor $\hat p_j+\sqrt{2\ln t/m_j}$ entre los que aún tienen
+  instancias.
+  \item \textbf{Ganadora:} mayor precisión observada $\hat p_j$; en empate, más muestras, y
+  si persiste, un orden al azar fijado por la semilla.
+\end{itemize}
+
+Ninguno gasta más de $\min(B,Kn)$ generaciones; lo hace cumplir \texttt{OraculoContado}.
+
+\subsection{\texorpdfstring{Costo $T(n)$}{Costo T(n)}}
+
+Sea $B'=\min(B,Kn)$. Las generaciones son exactamente $B'$ en los dos. En operaciones
+propias, con $L$ ranuras (construir la clave de una configuración se toma como $O(L)$),
+ambos preparan $K$ órdenes de $n$ instancias, $O(Kn)$.
+
+\begin{teorema}\label{teo:reparto-costo}
+Sin contar el tiempo del oráculo, el reparto uniforme cuesta $O(Kn+KL+B'L)$ y UCB1,
+$O\bigl(Kn+KL+B'(K+L)\bigr)$.
+\end{teorema}
+\begin{proof}
+Cada tirada saca una instancia de una lista y consulta el contador, $O(L)$. El uniforme
+elige el brazo en $O(1)$. UCB1 recalcula el índice de los $K$ brazos, $O(K)$, porque
+$\ln t$ cambia en cada tirada. Hay $B'$ tiradas. Validar la lista y elegir la ganadora
+cuesta $O(KL)$.
+\end{proof}
+
+Con $K$ fijo y $B$ proporcional a $n$, ambos son lineales en $n$. Con el modelo real el
+tiempo lo dominan las generaciones, iguales en los dos.
+
+\paragraph{Medición con el modelo sintético.} $K=117$ brazos al azar de 5 ranuras de 8
+opciones, $B=\lfloor Kn/5\rfloor$, 5 semillas por punto
+(módulo \ruta{medir_aproximados} de \ruta{busqueda_prompt/experimentos}).
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.48\textwidth, xlabel={$n$}, ylabel={generaciones (los dos)}, ymin=0]
+\addplot+[mark=*] table[x=n, y=generaciones_uniforme, col sep=comma]{../resultados/reparto/barrido_n.csv};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=0.48\textwidth, xlabel={$n$}, ylabel={segundos}, ymin=0,
+  legend pos=north west, legend style={font=\scriptsize}, scaled y ticks=false,
+  yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2}]
+\addplot+[mark=*] table[x=n, y=segundos_uniforme, col sep=comma]{../resultados/reparto/barrido_n.csv};
+\addplot+[mark=square*] table[x=n, y=segundos_ucb1, col sep=comma]{../resultados/reparto/barrido_n.csv};
+\legend{uniforme, UCB1}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+Las generaciones son $23{,}4\,n$ en los dos. El ajuste lineal del tiempo da $R^2=0{,}997$
+(uniforme) y $0{,}991$ (UCB1); con $n=100$, UCB1 tarda unas 4 veces más ($0{,}10$ frente a
+$0{,}024$ s) por el recorrido de los $K$ índices.
+
+\subsection{Garantías}
+
+\paragraph{Uniforme.} Cada brazo recibe al menos $m=\lfloor B'/K\rfloor$ muestras.
+
+\begin{proposicion}\label{prop:uniforme}
+Si $m\ge1$, para todo $\Delta>0$ la probabilidad de que la ganadora $\hat c$ cumpla
+$\Acc(\hat c)\le\Acc(c^*)-\Delta$ es a lo sumo $2K\exp(-m\Delta^2/2)$, donde $c^*$ es el mejor
+brazo.
+\end{proposicion}
+\begin{proof}
+La desigualdad de Hoeffding vale también al muestrear sin reposición~\cite{hoeffding1963}:
+para cada brazo, con $p_j$ su precisión sobre las $n$ instancias,
+$P(|\hat p_j-p_j|\ge\Delta/2)\le 2e^{-m\Delta^2/2}$. Por la cota de la unión, salvo con
+probabilidad $2Ke^{-m\Delta^2/2}$ todos los brazos tienen error menor que $\Delta/2$. En ese
+caso $p_{\hat c}>\hat p_{\hat c}-\Delta/2\ge\hat p_{c^*}-\Delta/2>p_{c^*}-\Delta$.
+\end{proof}
+
+\paragraph{UCB1.} Sea $\Delta_j=p^*-p_j$ y $R_t=\sum_j\Delta_j\,\mathrm{E}[m_j]$ el
+arrepentimiento acumulado esperado. El teorema 1 de Auer, Cesa-Bianchi y
+Fischer~\cite{auer2002} establece, para recompensas en $[0,1]$ independientes e
+idénticamente distribuidas en cada brazo,
+\[
+  R_t\;\le\;8\sum_{j:\Delta_j>0}\frac{\ln t}{\Delta_j}
+  \;+\;\Bigl(1+\frac{\pi^2}{3}\Bigr)\sum_{j}\Delta_j .
+\]
+
+\paragraph{Qué hipótesis no se cumplen y qué no dice la cota.}
+\begin{itemize}
+  \item Aquí se muestrea \textbf{sin reposición}: las recompensas de un brazo no son
+  independientes y un brazo se agota tras $n$ tiradas. La cota se cita como aproximación,
+  no como garantía demostrada para esta variante.
+  \item Acota el arrepentimiento \textbf{acumulado}, no la probabilidad de entregar la mejor
+  configuración, que es lo que pide el proyecto.
+  \item Con estos datos es \textbf{vacía}: las brechas son pequeñas (la menor, $0{,}01$) y
+  con $t=2\,340$ la cota da unas $96\,401$, cuando $2\,340$ tiradas no pueden acumular más
+  de $2\,340\cdot 0{,}20=468$. El promedio observado fue $218$. La
+  proposición~\ref{prop:uniforme} también es vacía con $m=20$ y $\Delta=0{,}1$.
+\end{itemize}
+
+\subsection{Comparación con los datos reales}
+
+Se repiten los aciertos guardados de las 117 configuraciones sobre las 100 instancias de
+búsqueda (\ruta{matriz_por_instancia.csv}), sin generaciones nuevas. Cada punto promedia 100
+semillas de orden y los dos algoritmos reciben el mismo $B$. La \emph{precisión} de la
+ganadora es la que tiene sobre las 100 instancias, no la observada al detenerse. El mejor
+brazo tiene 20\,\% y la media de los 117 es 10{,}4\,\%. Se ejecuta con
+\texttt{python -m busqueda\_prompt.experimentos.comparar\_reparto}.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{semilogxaxis}[width=0.8\textwidth, height=6cm, xlabel={$B$},
+  ylabel={precisión media de la ganadora (\%)}, log basis x=10,
+  legend pos=south east, legend style={font=\scriptsize}]
+\addplot+[mark=*, error bars/.cd, y dir=both, y explicit]
+  table[x=B, y=precision_media, y error=error_estandar, col sep=comma]{../resultados/reparto/comparacion_reparto_uniforme.csv};
+\addplot+[mark=square*, error bars/.cd, y dir=both, y explicit]
+  table[x=B, y=precision_media, y error=error_estandar, col sep=comma]{../resultados/reparto/comparacion_ucb1.csv};
+\legend{uniforme, UCB1}
+\end{semilogxaxis}
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabular}{rcccc}
+\toprule
+ & \multicolumn{2}{c}{Precisión media (\%)} & \multicolumn{2}{c}{Fracción que elige el mejor} \\
+$B$ & uniforme & UCB1 & uniforme & UCB1 \\
+\midrule
+234 & $12{,}53$ & $12{,}52$ & $0{,}05$ & $0{,}05$ \\
+585 & $14{,}11$ & $13{,}68$ & $0{,}08$ & $0{,}03$ \\
+1\,170 & $14{,}38$ & $15{,}35$ & $0{,}07$ & $0{,}09$ \\
+2\,340 & $16{,}05$ & $16{,}63$ & $0{,}14$ & $0{,}12$ \\
+2\,925 & $16{,}49$ & $17{,}26$ & $0{,}16$ & $0{,}20$ \\
+5\,850 & $17{,}98$ & $18{,}86$ & $0{,}27$ & $0{,}39$ \\
+11\,700 & $20{,}00$ & $20{,}00$ & $1{,}00$ & $1{,}00$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Lectura.} Con $B\le 585$ no se ve ventaja de UCB1: buena parte del presupuesto se
+va en la primera tirada de cada brazo. Desde $B=1\,170$ UCB1 supera al uniforme en precisión
+media, entre $0{,}6$ y $1{,}0$ puntos, y da más muestras a su ganadora (31 frente a 20 con
+$B=2\,340$). El error estándar de cada media está entre $0{,}1$ y $0{,}4$ puntos, así que la
+diferencia es modesta: ronda dos errores estándar combinados con $B=1\,170$ y $2\,925$, casi
+cuatro con $5\,850$ y uno y medio con $2\,340$. En la fracción que elige exactamente el mejor brazo no siempre gana. Los mejores
+brazos están muy juntos (20, 19 y 19\,\%) y separarlos requiere más muestras que las
+disponibles. Con $B=11\,700=Kn$ ambos evalúan todo y coinciden. Estas cifras describen estos
+117 brazos y este lote; no se extienden a otras instancias.
+
+\paragraph{Configuraciones entregadas.} $B=2\,340$ y semilla 1 se fijaron antes de ver los
+resultados. Los dos eligieron rol 1, estrategia 1, formato 3, estilo 5, cierre 3, con
+17\,\% sobre las 100 instancias (observado al detenerse: 25\,\% el uniforme y 29\,\% UCB1,
+estimaciones optimistas). No es el mejor brazo y no se cambió después de verlo. Quedan en
+\ruta{segunda-entrega/reparto_uniforme/} y \ruta{segunda-entrega/ucb1/}.
+
+\subsection{Successive Halving}
+
+Se descartó y no se implementa (D4). La tabla compara su costo sobre $|\conf|=32\,768$ con
+el de otras estrategias, en generaciones.
 
 \begin{center}
 \begin{tabular}{lr}

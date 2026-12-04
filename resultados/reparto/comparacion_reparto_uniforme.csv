@@ -1,0 +1,8 @@
+B,algoritmo,repeticiones,precision_media,error_estandar,fraccion_optimo,muestras_ganador,arrepentimiento,cota_auer
+234,reparto_uniforme,100,12.53,0.37,0.05,2.0,22.5,67803
+585,reparto_uniforme,100,14.11,0.34,0.08,5.0,56.2,79183
+1170,reparto_uniforme,100,14.38,0.32,0.07,10.0,112.4,87792
+2340,reparto_uniforme,100,16.05,0.3,0.14,20.0,224.8,96401
+2925,reparto_uniforme,100,16.49,0.26,0.16,25.0,281.0,99172
+5850,reparto_uniforme,100,17.98,0.19,0.27,50.0,562.0,107781
+11700,reparto_uniforme,100,20.0,0.0,1.0,100.0,1124.0,116390

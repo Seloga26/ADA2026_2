@@ -3,9 +3,9 @@
 \label{sec:aproximados}
 
 El aproximado principal es la búsqueda por coordenadas (D3). Es la técnica que se
-implementó y se ejecutó con el modelo real; sus resultados están en la
-sección~\ref{sec:experimentos}. El reparto uniforme frente a UCB1 no se desarrolla en esta
-entrega (sección~\ref{sec:reparto}) y aquí no se le atribuye ninguna cota.
+ejecutó con el modelo real para buscar sobre el catálogo; sus resultados están en la
+sección~\ref{sec:experimentos}. El reparto uniforme y UCB1, que trabajan sobre una lista
+explícita de brazos, se analizan en la sección~\ref{sec:reparto}.
 
 \subsection{Descripción del algoritmo}
 
@@ -136,6 +136,31 @@ sesiones distintas, cada una con su propio contador, así que el total conjunto 
 se comprobó después, sobre la unión de los historiales. Lo observado fue menor y está en la sección~\ref{sec:experimentos}: el arranque 0 evaluó
 $92$ configuraciones distintas ($9\,200$ generaciones) y el arranque 1, $28$ ($2\,800$).
 
+\paragraph{Medición con el modelo sintético.} Cinco ranuras de 8 opciones, un arranque con
+$P=3$ y 5 semillas por punto
+(\texttt{python -m busqueda\_prompt.experimentos.medir\_aproximados}).
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.48\textwidth, xlabel={$n$}, ylabel={generaciones}, ymin=0,
+  legend pos=north west, legend style={font=\scriptsize}]
+\addplot+[mark=*] table[x=n, y=generaciones, col sep=comma]{../resultados/coordenadas/barrido_n.csv};
+\addplot+[mark=square*] table[x=n, y=cota, col sep=comma]{../resultados/coordenadas/barrido_n.csv};
+\legend{medido, cota $121\,n$}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=0.48\textwidth, xlabel={$n$}, ylabel={segundos}, ymin=0,
+  scaled y ticks=false,
+  yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=3}]
+\addplot+[mark=*] table[x=n, y=segundos, col sep=comma]{../resultados/coordenadas/barrido_n.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+El ajuste lineal de las generaciones da una pendiente de $59{,}8$ por instancia
+($R^2=0{,}994$), cerca de la mitad de la cota, y el del tiempo, $R^2=0{,}998$.
+
 \subsection{Cota de calidad: no hay razón de aproximación}
 
 El algoritmo garantiza el lema~\ref{lem:monotonia} y el teorema~\ref{teo:optimo-local},
@@ -161,6 +186,24 @@ que sí se observó con el modelo real va en la misma dirección: dos arranques 
 partida y espacios distintos terminaron en 20\,\% y 17\,\% (sección~\ref{sec:experimentos}),
 y la mejor opción de estilo depende de la estrategia elegida. Por eso el riesgo de quedar
 en un óptimo local se mide con varios arranques y no se declara cubierto.
+
+\paragraph{Cuántas veces alcanza el óptimo.} Con instancias sintéticas que tienen una
+solución plantada (el óptimo es 100\,\% por construcción), 30 instancias y $P=3$
+(módulo \ruta{alcance_optimo} de \ruta{busqueda_prompt/experimentos}):
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Caso & 1 arranque & 3 arranques & 5 arranques \\
+\midrule
+Pequeño (4, 3 y 3 opciones) & 92/98 & 98/98 & 98/98 \\
+Tamaño del proyecto (5 ranuras de 8) & 92/100 & 99/100 & 100/100 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Es una observación sobre este generador, no una garantía ni un resultado sobre el modelo
+real.
 
 \subsection{Qué no se afirma}
 

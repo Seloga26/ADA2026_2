@@ -4,7 +4,7 @@ import random
 import pytest
 
 from busqueda_prompt.contratos import configuraciones
-from busqueda_prompt.sintetico import OraculoSintetico, desde_3sat, generar
+from busqueda_prompt.sintetico import OraculoSintetico, desde_3sat, generar, generar_con_solucion
 
 
 def test_misma_semilla_mismo_resultado():
@@ -104,3 +104,21 @@ def test_reduccion_formula_insatisfacible_conocida():
         for c in configuraciones(ranuras, [2] * 3)
     ]
     assert max(precisiones) == pytest.approx(7 / 8)
+
+
+def test_solucion_plantada_cumple_todas_las_instancias():
+    for semilla in range(20):
+        ranuras, oraculo, instancias, solucion = generar_con_solucion(
+            (4, 3, 3), n=12, reglas=8, semilla=semilla, densidad=0.5, conflictos=3)
+        assert oraculo.evaluar({**solucion, "temperatura": 0.0}, instancias).precision == 1.0
+
+
+def test_solucion_plantada_es_reproducible():
+    a = generar_con_solucion((3, 3), n=5, reglas=6, semilla=4, densidad=0.5, conflictos=1)
+    b = generar_con_solucion((3, 3), n=5, reglas=6, semilla=4, densidad=0.5, conflictos=1)
+    assert a[3] == b[3] and a[2] == b[2] and a[1].conflictos == b[1].conflictos
+
+
+def test_solucion_plantada_falla_si_no_cubre_reglas_suficientes():
+    with pytest.raises(ValueError):
+        generar_con_solucion((2,), n=3, reglas=5, semilla=1, reglas_por_instancia=5, densidad=0.0)
