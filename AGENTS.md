@@ -200,7 +200,7 @@ su interior y lanza `PresupuestoAgotado`.
 
 ## 8. Estado actual del repositorio
 
-Última actualización: miércoles 2026-12-02, en `main`.
+Última actualización: viernes 2026-12-04.
 Antes de seguir, ejecuta `git fetch origin`, `git log origin/main --oneline -5` y `git branch -r`:
 el otro integrante pudo haber subido trabajo.
 
@@ -227,14 +227,14 @@ cuenta personal, sobre la carpeta de Drive `oraculo_ada` (caché, registros y sa
 
 ### Pendiente
 
-Hecho el viernes 4 en la rama `feat/reparto-ucb1`, **sin commit ni integrar en `main`**:
-uniforme y UCB1 (código, pruebas, barrido, repetición, sección 05, entregas), barrido de
-coordenadas (sección 04) y manual técnico. 258 pruebas pasan. Detalle en
-`docs/bitacora/2026-12.md`.
+Hecho el viernes 4: uniforme y UCB1 (código, pruebas, barrido, repetición, sección 05,
+entregas), barrido de coordenadas (sección 04) y manual técnico. 258 pruebas pasan. Se
+integró en `main` con el pull request #20; los ajustes posteriores del manual y de esta guía
+van en otro pull request desde `feat/reparto-ucb1`. Detalle en `docs/bitacora/2026-12.md`.
 
 | Tarea | Responsable | Fecha |
 |---|---|---|
-| Revisar, hacer commit e integrar `feat/reparto-ucb1` | Dylber y Sebastián | cuanto antes |
+| Revisar lo integrado de B7, B6 y B13 (secciones 04 y 05, código y manual) | Sebastián | sábado 5 |
 | Línea cortada en el registro de B (ver bitácora del 2026-12-04) | Sebastián decide | sábado 5 |
 | Colab: `"matriz_subcatalogo"`, `"validar"` de las entregas nuevas y prueba del notebook de evaluación desde un clon limpio | Sebastián | sábado 5 |
 | Informe: integrar las secciones 04 y 05, conclusiones y PDF final | Sebastián | sábado 5 y domingo 6 |
@@ -243,7 +243,7 @@ coordenadas (sección 04) y manual técnico. 258 pruebas pasan. Detalle en
 
 ### Riesgos abiertos
 
-- Si uniforme y UCB1 no llegan, la observación 1 queda descrita sin algoritmo que use la lista explícita.
+- Las entregas de uniforme y UCB1 (la misma configuración) aún no están validadas (D21).
 - Datos privados con familias fuera de IFEvalG: `oraculo.py` lanzaría `KeyError`. No se ha podido confirmar.
 - `notebooks/evaluacion.ipynb` clona `main`: todo debe estar en `main` antes de la prueba final.
 - Colab gratuito y Pay As You Go cortan sesiones inactivas: pestaña visible y equipo sin suspenderse.
