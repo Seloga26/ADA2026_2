@@ -314,8 +314,9 @@ todo" no hace nada; D12 permite una sola validación.
 ### 5.2 Búsqueda real (D17)
 
 `B = 14 400` generaciones, con dos arranques. Medido en T4: 1,99 s por generación y unas
-4 h por arranque (de una sola configuración; otras pueden tardar más). El subcatálogo (D8)
-no entra en esta entrega.
+4 h por arranque (de una sola configuración; otras pueden tardar más). Esto describe la
+primera campaña; el exacto sobre el subcatálogo (D8, D24) y los arranques 2 y 3 (D23) se
+corrieron después con `notebooks/busqueda_segunda_entrega.ipynb`.
 
 D17 decía hasta 2 pasadas por arranque; el notebook usa `MAX_PASADAS = 3` (D18, aprobada
 el 2026-11-05, después de ejecutar los arranques), porque el arranque 0 usó una tercera como
