@@ -113,6 +113,49 @@ def generar(opciones, n, reglas, semilla, reglas_por_instancia=2, densidad=0.3,
     return ranuras, oraculo, instancias
 
 
+def generar_con_solucion(opciones, n, reglas, semilla, reglas_por_instancia=2, densidad=0.3,
+                         conflictos=0):
+    """Como `generar`, pero con una solución plantada: una config que cumple todas las instancias.
+
+    Se elige una config `solucion` al azar y cada instancia exige solo reglas que ella cubre,
+    así que su precisión es 1,0 y el óptimo se conoce sin recorrer el espacio. Los conflictos
+    que afectarían a la solución (ambas opciones dentro de ella) se descartan, para que siga
+    cubriendo todas sus reglas. No admite ruido, que podría invertir un acierto.
+    Devuelve (ranuras, oráculo, instancias, solución); la solución es un dict ranura -> opción.
+    """
+    if n <= 0 or reglas <= 0 or not opciones or min(opciones) <= 0:
+        raise ValueError("opciones, n y reglas deben ser positivos")
+    rng = random.Random(semilla)
+    ranuras = tuple(f"r{i}" for i in range(len(opciones)))
+    universo = range(reglas)
+    reglas_por_opcion = {
+        (r, o): frozenset(x for x in universo if rng.random() < densidad)
+        for r, k in zip(ranuras, opciones)
+        for o in range(k)
+    }
+    solucion = {r: rng.randrange(k) for r, k in zip(ranuras, opciones)}
+    cubiertas = sorted(frozenset().union(
+        *(reglas_por_opcion[(r, o)] for r, o in solucion.items())))
+    tamano = min(reglas_por_instancia, reglas)
+    if len(cubiertas) < tamano:
+        raise ValueError("la solución plantada cubre menos reglas de las que exige una instancia")
+    lista_conflictos = []
+    if len(ranuras) >= 2:
+        intentos = 0
+        while len(lista_conflictos) < conflictos and intentos < 100 * max(conflictos, 1):
+            intentos += 1
+            r_a, r_b = rng.sample(ranuras, 2)
+            a = (r_a, rng.randrange(opciones[ranuras.index(r_a)]))
+            b = (r_b, rng.randrange(opciones[ranuras.index(r_b)]))
+            if solucion[r_a] == a[1] and solucion[r_b] == b[1]:
+                continue  # afectaría a la solución plantada
+            lista_conflictos.append((a, b, frozenset(rng.sample(universo, 1))))
+    instancias = [
+        {"id": i, "reglas": frozenset(rng.sample(cubiertas, tamano))} for i in range(n)
+    ]
+    return ranuras, OraculoSintetico(reglas_por_opcion, lista_conflictos, 0.0, semilla), instancias, solucion
+
+
 def desde_3sat(clausulas, variables):
     """Construcción de la reducción: cláusulas con literales ±i, de 1 a `variables`.
 
