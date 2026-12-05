@@ -24,5 +24,52 @@
   "fecha": "2026-11-01",
   "algoritmo": "coordenadas",
   "nota": "Validación de la primera entrega (D12). La precisión es la impresa (18.4 %); los aciertos son 0,184 · 87 = 16, un cálculo propio. Solo se imprimieron las 8 familias con más fallos. Copia ejecutada: resultados/validacion/busqueda_validado_2026-11-01.ipynb."
+ },
+ "{\"cierre\": 3, \"estilo\": 5, \"estrategia\": 1, \"formato\": 3, \"rol\": 1, \"temperatura\": 0.0}": {
+  "config": {
+   "rol": 1,
+   "estrategia": 1,
+   "formato": 3,
+   "estilo": 5,
+   "cierre": 3,
+   "temperatura": 0.0
+  },
+  "precision": 0.14942528735632185,
+  "n": 87,
+  "aciertos": 13,
+  "fallos_por_familia": {
+   "punctuation:punctuation_dot": 8,
+   "last_word:last_word_sent": 6,
+   "copy:repeat_phrase": 5,
+   "keywords:no_adjacent_consecutive": 4,
+   "letters:letter_counting": 4,
+   "length_constraints:nth_paragraph_first_word": 4,
+   "combination:repeat_prompt": 4,
+   "punctuation:no_comma": 3,
+   "detectable_format:multiple_sections": 3,
+   "new:copy_span_idx": 3,
+   "first_word:first_word_sent": 3,
+   "last_word:last_word_answer": 2,
+   "copy:copying_multiple": 2,
+   "copy:copying_simple": 2,
+   "detectable_format:number_highlighted_sections": 2,
+   "paragraphs:paragraphs2": 2,
+   "keywords:word_once": 2,
+   "language:response_language": 2,
+   "change_case:english_capital": 2,
+   "letters:letter_counting2": 1,
+   "keywords:frequency": 1,
+   "startend:end_checker": 1,
+   "change_case:english_lowercase": 1,
+   "copy:copy": 1,
+   "length_constraints:number_sentences": 1,
+   "detectable_format:bigram_wrapping": 1,
+   "keywords:letter_frequency": 1,
+   "detectable_format:square_brackets": 1,
+   "paragraphs:paragraphs": 1,
+   "keywords:exclude_word_harder": 1
+  },
+  "fecha": "2026-12-05",
+  "algoritmo": "reparto_uniforme"
  }
 }

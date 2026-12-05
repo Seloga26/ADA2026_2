@@ -149,3 +149,19 @@ def test_matriz_del_subcatalogo_real_confirma_al_backtracking():
     for clave, (_, precision) in configs_de_historiales(RUTAS_REALES).items():
         if clave in aciertos:
             assert aciertos[clave] / 100 == precision
+
+
+def test_las_cuatro_entregas_estan_validadas_sin_llamar_al_oraculo():
+    # D21: cada configuración distinta se validó una vez; las cifras son las de Colab.
+    from busqueda_prompt.entrega import buscar_entregas
+    from busqueda_prompt.experimentos.segunda_campana import leer_validaciones, validar_entregas
+    oraculo = _OraculoValidacion()
+    copia = "resultados/validacion/validaciones.json"
+    assert len(leer_validaciones(copia)) == 2
+    filas = validar_entregas(oraculo, buscar_entregas(".", "segunda-entrega"), copia,
+                             confirmar=False)
+    assert oraculo.llamadas == []
+    aciertos = {algoritmo: datos["aciertos"] for algoritmo, _, datos in filas}
+    assert aciertos == {"backtracking": 16, "coordenadas": 16,
+                        "reparto_uniforme": 13, "ucb1": 13}
+    assert all(datos["n"] == 87 for _, _, datos in filas)
