@@ -326,6 +326,39 @@ primera entrega, rol 1, estrategia 1, formato 3, estilo 3, cierre 3, con 20\,\%;
 no usa la validación (D21), y su resultado de validación, 18{,}4\,\%, se reutiliza sin volver
 a llamar a \texttt{validar}.
 
+\subsection{Validación de las cuatro entregas}
+\label{sec:validacion-entregas}
+
+Las cuatro entregas de \ruta{segunda-entrega/} tienen solo dos configuraciones distintas.
+Cada una se validó una sola vez, después de congelarla y sin usar el resultado para elegir
+entre algoritmos (D21): la de backtracking y coordenadas es la de la primera entrega y se
+reutiliza; la de uniforme y UCB1 se validó el 5 de diciembre de 2026 con la tarea
+\texttt{validar} del notebook de la segunda campaña. Los resultados quedan en
+\ruta{resultados/validacion/validaciones.json}.
+
+\begin{center}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Entregas & Estilo & Búsqueda ($100$) & Validación ($87$) & Caída \\
+\midrule
+backtracking y coordenadas & 3 & 20\,\% & 18{,}4\,\% ($16$) & $1{,}6$ puntos \\
+uniforme y UCB1 & 5 & 17\,\% & 14{,}9\,\% ($13$) & $2{,}1$ puntos \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Las dos configuraciones difieren solo en la ranura estilo. Las familias con más fallos de la
+segunda son \texttt{punctuation\_dot} ($8$), \texttt{last\_word\_sent} ($6$),
+\texttt{repeat\_phrase} ($5$) y cuatro familias con $4$, casi las mismas de la primera.
+
+\paragraph{Lectura.} Las dos bajan al validar, como se espera de configuraciones elegidas
+por ser las mejores sobre las mismas $100$ instancias. El orden entre ellas se mantiene, pero
+la diferencia es de $3$ aciertos sobre $87$: con la cota de Hoeffding de la subsección
+anterior, el 14{,}9\,\% es compatible con valores entre casi 0 y unos 30\,\%, y los dos
+intervalos se solapan casi por completo. No se afirma que una configuración generalice mejor
+que la otra. Tampoco se cambia ninguna entrega: la validación no elige (D21).
+
 \subsection{Límites}
 
 \begin{itemize}

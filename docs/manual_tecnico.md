@@ -402,7 +402,7 @@ fecha exacta de la ejecución no quedó registrada.
 ## 7. Validación
 
 - Las pruebas automáticas están en `tests/`. Con `uv run pytest` o
-  `.venv/Scripts/python.exe -m pytest` pasan **258 pruebas** (comprobado el 2026-12-04).
+  `.venv/Scripts/python.exe -m pytest` pasan **260 pruebas** (comprobado el 2026-12-05).
   En Windows puede fallar el directorio temporal de pytest con `PermissionError`; se
   resuelve con `--basetemp=<carpeta propia>`.
 - La validación con `oraculo.validar` (87 instancias) ya se usó **una sola vez**, sobre la
@@ -413,7 +413,11 @@ fecha exacta de la ejecución no quedó registrada.
   confirmar.
 - `notebooks/evaluacion.ipynb` clona `main`: las entregas deben estar en `main` antes de la
   prueba final. `PENDIENTE`: probarlo desde un clon limpio con las cuatro entregas.
-- `PENDIENTE`: validar (D21) la config nueva de uniforme y UCB1.
+- Validación de las entregas de `segunda-entrega/` (D21), en
+  `resultados/validacion/validaciones.json`: backtracking y coordenadas (estilo 3), 18,4 %
+  (16 de 87), reutilizada de la primera entrega; uniforme y UCB1 (estilo 5), 14,9 % (13 de
+  87), validada una sola vez el 2026-12-05 con la tarea `validar`. La diferencia está dentro
+  del ruido y no se usa para elegir.
 
 ## 8. Límites y lo no desarrollado
 

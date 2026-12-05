@@ -200,7 +200,7 @@ su interior y lanza `PresupuestoAgotado`.
 
 ## 8. Estado actual del repositorio
 
-Última actualización: viernes 2026-12-04.
+Última actualización: sábado 2026-12-05.
 Antes de seguir, ejecuta `git fetch origin`, `git log origin/main --oneline -5` y `git branch -r`:
 el otro integrante pudo haber subido trabajo.
 
@@ -217,33 +217,28 @@ cuenta personal, sobre la carpeta de Drive `oraculo_ada` (caché, registros y sa
 |---|---|
 | Retroalimentación, observación 1 (catálogo implícito frente a lista explícita) | Secciones 01 y 02 del informe; tabla de la página 3 |
 | Retroalimentación, observación 2 (contador persistente y compartido) | `contado.py` con `ruta_registro`, 8 pruebas; segunda campaña: 14 400 de 14 400 en 3 sesiones y 2 cuentas; sección 6.5 con proposición; manual 3.2 |
-| Carpetas de entrega (D19) | `primera-entrega/coordenadas/`, `segunda-entrega/{backtracking,coordenadas}/`; el notebook de evaluación evalúa todas |
+| Carpetas de entrega (D19) | `primera-entrega/coordenadas/`, `segunda-entrega/{backtracking,coordenadas,reparto_uniforme,ucb1}/`; el notebook de evaluación evalúa todas |
 | Exacto con el modelo real (D24) | Subcatálogo de 32: ganadora la congelada, 20 %, 2 200 generaciones, 0 abandonos (`resultados/segunda_campana/resumen_backtracking_k2.json`) |
 | Tiempo real frente a n del exacto | `medir.py` (como `timeit`), R² de 0,995 a 0,999; sección 03 con la proposición del límite de la cota D5 |
 | Segunda campaña de coordenadas (D23) | Arranque 2: 18 % (paró por el tope de pasadas); arranque 3: 14 % (cortado por B₂); `resultados/segunda_campana/` |
 | Matriz por instancia (D25) | `matriz_por_instancia.csv`: 117 × 100, coincide con los historiales |
-| Validación D21 | `resultados/validacion/validaciones.json` (la congelada, 18,4 %); tarea `"validar"` del notebook de la segunda campaña |
-| Pruebas | `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider` (en la máquina de Sebastián `uv run` falla) |
+| Validación D21 de las cuatro entregas | `resultados/validacion/validaciones.json`: estilo 3 (backtracking y coordenadas) 18,4 %, 16 de 87; estilo 5 (uniforme y UCB1) 14,9 %, 13 de 87, validada el 2026-12-05; sección 6.6 |
+| Uniforme y UCB1 (B7), barrido de coordenadas (B6), manual (B13) | Integrados por Dylber (PR #20 a #22) y revisados por Sebastián el 2026-12-05; secciones 04 y 05 |
+| Línea cortada del registro de B | `escribir_registro` cierra la línea antes de agregar; prueba que lo reproduce; registro real intacto |
+| Conclusiones del informe | `informe/secciones/09_conclusiones.tex` (sección 8 del PDF, 29 páginas) |
+| Pruebas | 260 pasan con `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider` (en la máquina de Sebastián `uv run` falla) |
 
 ### Pendiente
 
-Hecho el viernes 4: uniforme y UCB1 (código, pruebas, barrido, repetición, sección 05,
-entregas), barrido de coordenadas (sección 04) y manual técnico. 258 pruebas pasan. Se
-integró en `main` con el pull request #20; los ajustes posteriores del manual y de esta guía
-van en otro pull request desde `feat/reparto-ucb1`. Detalle en `docs/bitacora/2026-12.md`.
-
 | Tarea | Responsable | Fecha |
 |---|---|---|
-| Revisar lo integrado de B7, B6 y B13 (secciones 04 y 05, código y manual) | Sebastián | sábado 5 |
-| Línea cortada en el registro de B (ver bitácora del 2026-12-04) | Sebastián decide | sábado 5 |
-| Colab: `"matriz_subcatalogo"`, `"validar"` de las entregas nuevas y prueba del notebook de evaluación desde un clon limpio | Sebastián | sábado 5 |
-| Informe: integrar las secciones 04 y 05, conclusiones y PDF final | Sebastián | sábado 5 y domingo 6 |
+| Prueba de `notebooks/evaluacion.ipynb` desde un clon limpio de `main`, con las cuatro entregas | Sebastián | sábado 5 |
+| Repasar el PDF completo y cerrar el informe | Sebastián; Dylber revisa | domingo 6 |
 | README, carpeta de entrega y etiqueta `entrega-final` | Sebastián | domingo 6 |
-| Sustentación: repasar juntos la reducción (D12) y simulacro cronometrado | Los dos | domingo 6 |
+| Sustentación: repasar juntos la reducción (D9) y simulacro cronometrado | Los dos | domingo 6 |
 
 ### Riesgos abiertos
 
-- Las entregas de uniforme y UCB1 (la misma configuración) aún no están validadas (D21).
 - Datos privados con familias fuera de IFEvalG: `oraculo.py` lanzaría `KeyError`. No se ha podido confirmar.
 - `notebooks/evaluacion.ipynb` clona `main`: todo debe estar en `main` antes de la prueba final.
 - Colab gratuito y Pay As You Go cortan sesiones inactivas: pestaña visible y equipo sin suspenderse.

@@ -1,0 +1,46 @@
+%% Responsables: los dos
+\section{Conclusiones}
+\label{sec:conclusiones}
+
+\begin{enumerate}
+  \item \textbf{Dificultad.} Elegir la configuración óptima con un oráculo exacto es
+  NP-difícil cuando el número de ranuras y de opciones es parte de la entrada, por reducción
+  desde 3-SAT (sección~\ref{sec:reduccion}). En el proyecto, con 5 ranuras de 8 opciones,
+  $|\conf|=32\,768$ es una constante, pero evaluarlo todo costaría $3\,276\,800$
+  generaciones del modelo real.
+
+  \item \textbf{Exacto.} El backtracking con la cota D5 es correcto y cuesta
+  $O(|\conf|\cdot n)$ en el peor caso; su ahorro frente a la fuerza bruta está acotado por la
+  proposición~\ref{prop:limite-d5}. Los barridos con el modelo sintético confirman el
+  crecimiento lineal en $n$. Con el modelo real, sobre un subcatálogo de 32
+  configuraciones, encontró como óptimo único la configuración de la primera entrega, con
+  20\,\% y $2\,200$ generaciones nuevas (sección~\ref{sec:exacto}). Es un óptimo del
+  subcatálogo, no del catálogo completo.
+
+  \item \textbf{Coordenadas.} La precisión no baja en ningún paso y el algoritmo termina en
+  un óptimo local por ranura, pero no tiene razón de aproximación
+  (teorema~\ref{teo:contraejemplo}). Con el modelo real, los cuatro arranques terminaron en
+  configuraciones distintas (20, 17, 18 y 14\,\%): el punto de partida importa, como predice
+  la teoría.
+
+  \item \textbf{Reparto del presupuesto.} Sobre los 117 brazos de la primera campaña, UCB1
+  supera al reparto uniforme desde $B=1\,170$, por 0{,}6 a 1{,}0 puntos de precisión media;
+  la ventaja es modesta frente al error estándar y las cotas teóricas resultan vacías con
+  estas brechas (sección~\ref{sec:reparto}).
+
+  \item \textbf{Presupuesto.} El contador persistente y compartido hizo cumplir $B_2$ sobre
+  varias sesiones, dos cuentas y un corte, con $14\,400$ de $14\,400$ generaciones
+  (proposición~\ref{prop:contador}); esto atiende la segunda observación de la primera
+  entrega.
+
+  \item \textbf{Validación.} Las dos configuraciones entregadas dieron 18{,}4\,\% y
+  14{,}9\,\% sobre las 87 instancias de validación, algo menos que en búsqueda, como se
+  espera de configuraciones elegidas por ser las mejores
+  (subsección~\ref{sec:validacion-entregas}). Su diferencia está dentro del ruido.
+\end{enumerate}
+
+En conjunto, con $26\,100$ generaciones en las dos campañas ($11\,700$ y $14\,400$), el
+0{,}8\,\% de la fuerza bruta, la búsqueda por coordenadas encontró una configuración que el exacto confirmó
+como óptima en su subcatálogo. Lo que no se puede afirmar es que sea el óptimo global ni que
+su precisión se mantenga en el test privado, que puede traer familias de restricciones
+ausentes de los datos visibles (sección~\ref{sec:discrepancias}).
