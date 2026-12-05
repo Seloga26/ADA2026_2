@@ -226,7 +226,7 @@ cuenta personal, sobre la carpeta de Drive `oraculo_ada` (caché, registros y sa
 | Uniforme y UCB1 (B7), barrido de coordenadas (B6), manual (B13) | Integrados por Dylber (PR #20 a #22) y revisados por Sebastián el 2026-12-05; secciones 04 y 05 |
 | Línea cortada del registro de B | `escribir_registro` cierra la línea antes de agregar; prueba que lo reproduce; registro real intacto |
 | Conclusiones del informe | `informe/secciones/09_conclusiones.tex` (sección 8 del PDF, 29 páginas) |
-| Pruebas | 260 pasan con `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider` (en la máquina de Sebastián `uv run` falla) |
+| Pruebas | 265 pasan con `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider` (en la máquina de Sebastián `uv run` falla) |
 
 ### Pendiente
 
