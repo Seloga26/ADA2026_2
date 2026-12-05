@@ -109,8 +109,10 @@ Se repiten los aciertos guardados de las 117 configuraciones sobre las 100 insta
 búsqueda (\ruta{matriz_por_instancia.csv}), sin generaciones nuevas. Cada punto promedia 100
 semillas de orden y los dos algoritmos reciben el mismo $B$. La \emph{precisión} de la
 ganadora es la que tiene sobre las 100 instancias, no la observada al detenerse. El mejor
-brazo tiene 20\,\% y la media de los 117 es 10{,}4\,\%. Se ejecuta con
-\texttt{python -m busqueda\_prompt.experimentos.comparar\_reparto}.
+brazo tiene 20\,\% y la media de los 117 es 10{,}4\,\%. Se ejecuta con la orden
+\begin{center}
+\texttt{python -m busqueda\_prompt.experimentos.comparar\_reparto}
+\end{center}
 
 \begin{center}
 \begin{tikzpicture}
@@ -149,7 +151,8 @@ va en la primera tirada de cada brazo. Desde $B=1\,170$ UCB1 supera al uniforme 
 media, entre $0{,}6$ y $1{,}0$ puntos, y da más muestras a su ganadora (31 frente a 20 con
 $B=2\,340$). El error estándar de cada media está entre $0{,}1$ y $0{,}4$ puntos, así que la
 diferencia es modesta: ronda dos errores estándar combinados con $B=1\,170$ y $2\,925$, casi
-cuatro con $5\,850$ y uno y medio con $2\,340$. En la fracción que elige exactamente el mejor brazo no siempre gana. Los mejores
+cuatro con $5\,850$ y uno y medio con $2\,340$. En la fracción de repeticiones que eligen
+exactamente el mejor brazo, UCB1 no siempre gana: pierde con $B=585$ y con $B=2\,340$. Los mejores
 brazos están muy juntos (20, 19 y 19\,\%) y separarlos requiere más muestras que las
 disponibles. Con $B=11\,700=Kn$ ambos evalúan todo y coinciden. Estas cifras describen estos
 117 brazos y este lote; no se extienden a otras instancias.

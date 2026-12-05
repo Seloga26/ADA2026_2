@@ -73,8 +73,21 @@ def leer_registro(ruta):
 
 
 def escribir_registro(ruta, ternas):
-    """Agrega las ternas al registro y fuerza la escritura a disco."""
+    """Agrega las ternas al registro y fuerza la escritura a disco.
+
+    Si un corte dejó la última línea sin terminar, primero cierra esa línea: así queda sola,
+    `leer_registro` la ignora y la primera terna nueva no se pega a ella. Ignorarla es lo
+    correcto, porque la escritura se cortó antes de consultar al oráculo y esa terna nunca
+    se generó.
+    """
+    cortada = False
+    if os.path.exists(ruta) and os.path.getsize(ruta) > 0:
+        with open(ruta, "rb") as previo:
+            previo.seek(-1, os.SEEK_END)
+            cortada = previo.read(1) != b"\n"
     with open(ruta, "a", encoding="utf-8") as archivo:
+        if cortada:
+            archivo.write("\n")
         for terna in sorted(ternas, key=lambda t: (t[0], str(t[1]), t[2])):
             archivo.write(json.dumps(list(terna), ensure_ascii=False) + "\n")
         archivo.flush()

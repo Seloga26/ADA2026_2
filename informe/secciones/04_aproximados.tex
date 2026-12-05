@@ -131,10 +131,13 @@ Presupuesto $B$ (D17) & $14\,400$ \\
 \end{center}
 Dos arranques de $P=3$ podrían sumar, en el peor caso, más que $B$. Dentro de una
 ejecución, lo que acota el gasto es el contador de generaciones, que lanza
-\texttt{PresupuestoAgotado} antes de pasar de $B$. Los dos arranques reales corrieron en
-sesiones distintas, cada una con su propio contador, así que el total conjunto frente a $B$
-se comprobó después, sobre la unión de los historiales. Lo observado fue menor y está en la sección~\ref{sec:experimentos}: el arranque 0 evaluó
-$92$ configuraciones distintas ($9\,200$ generaciones) y el arranque 1, $28$ ($2\,800$).
+\texttt{PresupuestoAgotado} antes de pasar de $B$. En la primera campaña los dos arranques
+corrieron en sesiones distintas, cada una con su propio contador, así que el total conjunto
+frente a $B$ se comprobó después, sobre la unión de los historiales: el arranque 0 evaluó
+$92$ configuraciones distintas ($9\,200$ generaciones) y el arranque 1, $28$ ($2\,800$). En
+la segunda campaña el contador es persistente y compartido por todas las sesiones (D23), y
+el código hizo cumplir $B_2$ sobre los dos arranques juntos
+(subsección~\ref{sec:segunda-campana}).
 
 \paragraph{Medición con el modelo sintético.} Cinco ranuras de 8 opciones, un arranque con
 $P=3$ y 5 semillas por punto
@@ -182,9 +185,10 @@ proyecto solo agrega ranuras irrelevantes y no altera este argumento.
 
 Este es un ejemplo construido en el modelo, no una observación con el modelo real. Lo que
 lo hace posible es el puntaje todo-o-nada, que crea mesetas donde ningún vecino mejora. Lo
-que sí se observó con el modelo real va en la misma dirección: dos arranques con puntos de
-partida y espacios distintos terminaron en 20\,\% y 17\,\% (sección~\ref{sec:experimentos}),
-y la mejor opción de estilo depende de la estrategia elegida. Por eso el riesgo de quedar
+que sí se observó con el modelo real va en la misma dirección: los cuatro arranques de las
+dos campañas terminaron en configuraciones distintas, con 20, 17, 18 y 14\,\%
+(sección~\ref{sec:experimentos}), y la mejor opción de estilo depende de la estrategia
+elegida. Por eso el riesgo de quedar
 en un óptimo local se mide con varios arranques y no se declara cubierto.
 
 \paragraph{Cuántas veces alcanza el óptimo.} Con instancias sintéticas que tienen una

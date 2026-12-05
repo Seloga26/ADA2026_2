@@ -252,8 +252,16 @@ leído del archivo al iniciar la sesión y actualizado en memoria al escribir. L
 solo ocurre si el total resultante cabe en $11\,700+B_2$, así que el registro nunca supera
 ese tope. Toda terna generada en la campaña está, entonces, en el registro y fuera de las
 $11\,700$ sembradas. Un corte entre el cobro y la generación deja una terna cobrada y no
-generada: el error va siempre hacia contar de más, nunca de menos.
+generada: el error va siempre hacia contar de más, nunca de menos. Un corte en medio de la
+escritura deja una línea incompleta, que la lectura ignora; su terna no se generó, porque la
+consulta va después de la escritura, y la escritura siguiente cierra esa línea antes de
+agregar las nuevas, para que no se pierdan al releer.
 \end{proof}
+
+La revisión cruzada encontró que una versión anterior no cerraba esa línea: la primera terna
+escrita después se le pegaba y se perdía al releer, lo que habría contado de menos. Se
+corrigió con una prueba que lo reproduce. No afectó a esta campaña: las $26\,100$ líneas del
+registro se leen completas.
 
 La hipótesis de una sola sesión a la vez se cumplió por procedimiento: las corridas fueron
 consecutivas. El cobro es por terna, como fija D11; si una sesión se corta antes de que el
