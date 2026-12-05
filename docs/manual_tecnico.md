@@ -113,7 +113,10 @@ memoria del proceso y se vuelve persistente y compartido:
   a disco (`flush` y `os.fsync`), y **solo después** consulta al oráculo. Así, un corte de
   Colab en cualquier momento puede dejar una terna cobrada y no generada (contar de más), pero
   nunca una generada y no cobrada.
-- `leer_registro` ignora una última línea cortada a la mitad; `sembrar_registro` agrega las
+- `leer_registro` ignora una última línea cortada a la mitad, y `escribir_registro` la cierra
+  con un salto de línea antes de agregar ternas nuevas, para que la primera no se le pegue y
+  se pierda al releer (lo detectó Dylber en la revisión del 2026-12-04). La terna de la línea
+  cortada nunca se generó: la escritura se interrumpió antes de consultar. `sembrar_registro` agrega las
   ternas de historiales anteriores sin duplicar, y se puede llamar las veces que sea.
 - Todas las sesiones y todos los arranques que usan el mismo archivo comparten el mismo B,
   con una condición: **una sola sesión a la vez**. El archivo no tiene bloqueo entre procesos.

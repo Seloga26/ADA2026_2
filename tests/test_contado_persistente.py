@@ -66,6 +66,21 @@ def test_ignora_una_linea_cortada(caso, tmp_path):
     assert OraculoContado(oraculo, ruta_registro=ruta).consultas == 4
 
 
+def test_tras_una_linea_cortada_la_siguiente_escritura_no_se_pierde(caso, tmp_path):
+    # Encontrado por Dylber: sin cerrar la línea cortada, la terna siguiente se le pegaba y
+    # al releer se perdía, así que el contador cobraba de menos.
+    ranuras, oraculo, instancias = caso
+    ruta = tmp_path / "registro.jsonl"
+    OraculoContado(oraculo, ruta_registro=ruta).evaluar(_config(ranuras, 0, 0), instancias, 1)
+    with open(ruta, "a", encoding="utf-8") as f:
+        f.write('["config", 3')  # escritura interrumpida
+    reanudada = OraculoContado(oraculo, ruta_registro=ruta)
+    reanudada.evaluar(_config(ranuras, 1, 0), instancias, 1)
+    assert reanudada.consultas == 8
+    assert len(leer_registro(ruta)) == 8  # las 4 nuevas se releen completas
+    assert OraculoContado(oraculo, ruta_registro=ruta).consultas == 8
+
+
 def test_asignacion_se_reconstruye(caso, tmp_path):
     ranuras, oraculo, instancias = caso
     ruta = tmp_path / "registro.jsonl"
