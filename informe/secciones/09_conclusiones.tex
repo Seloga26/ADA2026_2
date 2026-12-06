@@ -28,6 +28,17 @@
   la ventaja es modesta frente al error estándar y las cotas teóricas resultan vacías con
   estas brechas (sección~\ref{sec:reparto}).
 
+  \item \textbf{Eliminación sucesiva y temperatura.} Reproduce los controles de la guía,
+  $280\,376$ consultas sobre $32\,768$ configuraciones y $841\,428$ con las tres temperaturas,
+  y su costo es $\Theta(|\conf|\log n)$ consultas, frente a $\Theta(|\conf|\cdot n)$ del exacto
+  (teorema~\ref{teo:consultas-es}). Aun así, con el modelo real costaría $140\,288$
+  generaciones con caché, diez veces $B_2$ (sección~\ref{sec:eliminacion}).
+
+  \item \textbf{Recocido simulado.} Sale del óptimo local que detiene a coordenadas en el
+  contraejemplo de $(A_1,B_1)$ (teorema~\ref{teo:contra-recocido}), pero con el mismo
+  presupuesto rinde menos en promedio en problemas difíciles: gana en 9 de 30 y pierde en 14
+  (subsección~\ref{sec:recocido}). Su única garantía es asintótica.
+
   \item \textbf{Presupuesto.} El contador persistente y compartido hizo cumplir $B_2$ sobre
   varias sesiones, dos cuentas y un corte, con $14\,400$ de $14\,400$ generaciones
   (proposición~\ref{prop:contador}); esto atiende la segunda observación de la primera

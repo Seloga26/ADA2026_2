@@ -21,7 +21,8 @@ temperatura $0{,}0$, modelo \texttt{qwen17b} y semilla 1. \\
 D3 & Técnicas elegidas: backtracking, búsqueda por coordenadas y reparto uniforme frente a
 UCB1. \\
 D4 & Successive Halving no se implementa: su costo supera el presupuesto y con pocas
-instancias iniciales casi todas las configuraciones darían 0\,\%. \\
+instancias iniciales casi todas las configuraciones darían 0\,\%. Reemplazada por D27 en la
+segunda entrega. \\
 D5 & Cota del exacto: aciertos más instancias restantes; si no alcanza a la mejor, se
 abandona la configuración. \\
 D6 & Las cotas por estructura de reglas solo se usan con el modelo sintético; con el
@@ -57,6 +58,17 @@ D25 & Los brazos de uniforme y UCB1 son las 117 configuraciones de la primera ca
 comparación real repite sus aciertos por instancia, sin generaciones nuevas. \\
 D26 & Comparación de reparto con 100 semillas por cada $B$; las entregas usan $B=2\,340$ y
 semilla 1, fijados antes de ver resultados. \\
+D27 & Se reabre D4: la eliminación sucesiva se implementa, con $n_0=1$, $n=100$ y la mitad
+redondeada hacia abajo, porque la guía de la segunda entrega la exige. \\
+D28 & Emparejamiento de variantes: eliminación sucesiva con temperatura, coordenadas con
+recocido simulado, reparto uniforme con UCB1; el backtracking queda como referencia exacta. \\
+D29 & Las consultas se cuentan como la guía, todas las evaluaciones de cada ronda; las
+generaciones nuevas con caché se reportan aparte, y $B$ limita estas últimas. \\
+D30 & En el modelo sintético la temperatura es ruido: nulo en $0{,}0$, $0{,}1$ en $0{,}3$ y
+$0{,}25$ en $0{,}7$. \\
+D31 & Recocido simulado con el vecindario de coordenadas, $\Delta$ en aciertos, $t_0=2$ y
+$\alpha=0{,}99$; contraejemplo de $(A_1,B_1)$ construido por el equipo, porque el monitor no
+comparte sus valores. \\
 \bottomrule
 \end{tabular}
 \end{center}

@@ -121,7 +121,7 @@ mide es el desempeño sobre el lote de búsqueda, no fuera de él.
 Elemento & Valor \\
 \midrule
 Espacio explorado & 5 ranuras de 8 opciones, $|\conf|=32\,768$ \\
-Temperatura & fija en $0{,}0$ \\
+Temperatura & fija en $0{,}0$; $0{,}0$, $0{,}3$ y $0{,}7$ en la variante (D28) \\
 Lote de búsqueda & 100 instancias de \texttt{datos\_visibles.json} \\
 Métrica & $\Acc$, todo-o-nada \\
 Modelo y semilla & \texttt{qwen17b}, semilla 1 \\
@@ -139,5 +139,7 @@ elección, dejaría de ser una prueba independiente.
 \paragraph{Alcance.} Con el modelo real se ejecutaron la búsqueda por coordenadas, en dos
 campañas (sección~\ref{sec:experimentos}), y el exacto sobre un subcatálogo
 (sección~\ref{sec:exacto}). El reparto uniforme y UCB1 se comparan repitiendo los aciertos
-por instancia ya guardados, sin generaciones nuevas (D25). Successive Halving se descartó y
-no se implementa (D4).
+por instancia ya guardados, sin generaciones nuevas (D25). La eliminación sucesiva, con la
+variante de temperatura ($|\conf|=98\,304$), y el recocido simulado se ejecutan con el modelo
+sintético, porque sus controles son conteos que no dependen del oráculo y con el modelo real
+costarían decenas de horas de GPU (secciones~\ref{sec:eliminacion} y~\ref{sec:recocido}).

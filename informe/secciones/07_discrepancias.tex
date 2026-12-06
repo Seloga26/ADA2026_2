@@ -25,13 +25,32 @@ Reducción & Cobertura Máxima & La guía indica 3-SAT & 3-SAT (D9, D13) \\
 \end{tabular}
 \end{center}
 
+La guía de la segunda entrega, más reciente y específica del grupo, manda en esa entrega,
+como la de la primera mandó en la suya:
+
+\begin{center}
+\small
+\begin{tabular}{p{2.5cm}p{4.2cm}p{4.2cm}p{3.3cm}}
+\toprule
+Tema & Antes & Guía de la segunda entrega & Decisión \\
+\midrule
+Técnicas & Elegir 3 de 4 y una variante (enunciado); se descartó la eliminación sucesiva (D3, D4) & Los tres algoritmos (eliminación sucesiva, coordenadas, uniforme) y las tres variantes, una por algoritmo & Se implementan todos; emparejamiento D28 (D27) \\
+Conteo de la eliminación sucesiva & $983\,040$, $495\,416$ o $247\,808$ según tope y caché, con $n_0=2$ (primera entrega) & $280\,376$ y $841\,428$ consultas, con $n_0=1$ & El de la guía; las generaciones con caché se reportan aparte (D29) \\
+Temperatura & $|\conf|=432$ con 3 niveles (enunciado) & $98\,304$ con $0{,}0$, $0{,}3$ y $0{,}7$ & $98\,304$, en la eliminación sucesiva \\
+Contraejemplo de la búsqueda local & De $(0,0)$ a 0 frente a 1 (teorema~\ref{teo:contraejemplo}) & Parte de $(A_1,B_1)$ y se queda en 1; la guía no da los valores & Construcción propia que cumple la descripción (D31) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
 Otras inconsistencias comprobadas:
 
 \begin{itemize}
   \item Según \texttt{datos\_visibles.json}, hay 100 instancias de búsqueda, 87 de validación
     y 263 descartadas, aunque el cuaderno del repositorio base menciona 150 y 300. Se usan
     los valores del archivo.
-  \item La fórmula de Successive Halving solo es exacta si $|\conf|$ es potencia de 2.
+  \item La fórmula cerrada de las consultas de la eliminación sucesiva
+    (teorema~\ref{teo:consultas-es}) supone que las mitades son exactas, como con
+    $|\conf|=2^{15}$ y $3\cdot2^{15}$; en general la suma se calcula ronda por ronda.
   \item Con 5 categorías fijas, $|\conf|$ es constante y el problema es polinomial. Por eso
     $L$ y los $k_i$ son parte de la entrada de la reducción (D9).
   \item La fórmula de coordenadas omite $L$ porque lo toma constante; con $L$ variable,

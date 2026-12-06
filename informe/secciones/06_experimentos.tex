@@ -380,8 +380,10 @@ que la otra. Tampoco se cambia ninguna entrega: la validación no elige (D21).
   \item La velocidad ($1{,}99$ s por generación) se midió con una sola configuración; en la
   corrida del exacto sobre el subcatálogo fue de $2{,}33$ s.
   \item Los barridos de $T(n)$, en generaciones y en tiempo real, se hicieron con el modelo
-  sintético, para el exacto (sección~\ref{sec:exacto}), coordenadas
-  (sección~\ref{sec:aproximados}) y el reparto (sección~\ref{sec:reparto}). Con el modelo
+  sintético, para el exacto (sección~\ref{sec:exacto}), coordenadas y el recocido
+  (sección~\ref{sec:aproximados}), el reparto (sección~\ref{sec:reparto}) y la eliminación
+  sucesiva con temperatura (sección~\ref{sec:eliminacion}). La eliminación sucesiva y el
+  recocido no se ejecutaron con el modelo real. Con el modelo
   real solo se contrastan las generaciones observadas, porque el tiempo es el número de
   generaciones por los segundos de cada una.
   \item Con las $100$ instancias de búsqueda y las $87$ de validación, los resultados de la
@@ -410,6 +412,8 @@ Acierto por instancia & \ruta{resultados/segunda_campana/}\ruta{matriz_por_insta
 Análisis de fallos & \ruta{resultados/busqueda/analisis_busqueda.md} \\
 Copia de la validación & \ruta{resultados/validacion/} \\
 Registro del congelamiento & \ruta{docs/bitacora/2026-10.md} \\
+Casos de control & \ruta{resultados/controles/} (resultado, tiempo y traza de cada caso) \\
+Barridos de las piezas nuevas & \ruta{resultados/eliminacion/}, \ruta{resultados/recocido/} \\
 \bottomrule
 \end{tabular}
 \end{center}

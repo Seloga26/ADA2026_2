@@ -8,6 +8,10 @@ orden al azar propio del brazo, es decir, muestreo \emph{sin reposición} sobre 
 instancias. Los dos algoritmos (\ruta{reparto_uniforme.py} y \ruta{ucb1.py}) comparten el
 código que muestrea, cuenta y elige la ganadora, y solo difieren en qué brazo sigue.
 
+El reparto uniforme es uno de los tres algoritmos que pide la guía de la segunda entrega, y
+UCB1 es su variante (D28): se comparan con el mismo $B$, para siete valores de $B$ y 100
+repeticiones cada uno (caso de control \texttt{ucb1}).
+
 \begin{itemize}
   \item \textbf{Uniforme:} por rondas, una instancia a cada brazo, hasta gastar $B$.
   \item \textbf{UCB1}~\cite{auer2002}: una tirada a cada brazo; después, con $t$ tiradas

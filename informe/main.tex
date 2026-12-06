@@ -70,6 +70,59 @@ notebook de evaluación los encuentra y evalúa todos sin editar celdas. &
 \bottomrule
 \end{tabular}
 \end{center}
+
+\section*{Requisitos de la guía de la segunda entrega}
+\addcontentsline{toc}{section}{Requisitos de la guía de la segunda entrega}
+
+La guía de la segunda entrega pide al grupo 1 tres algoritmos (eliminación sucesiva,
+búsqueda local por coordenadas y reparto uniforme) y tres variantes (temperatura,
+metaheurística y UCB1), una por algoritmo, con el emparejamiento declarado. El backtracking
+de la primera entrega queda como referencia exacta. El emparejamiento elegido (D28) es:
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}}
+\toprule
+Algoritmo & Variante & Caso de control y resultado & Dónde \\
+\midrule
+Eliminación sucesiva & Temperatura ($0{,}0$, $0{,}3$, $0{,}7$) & $280\,376$ consultas con $32\,768$; $841\,428$ con $98\,304$; coinciden &
+Sección~\ref{sec:eliminacion}; casos \ruta{eliminacion} y \ruta{eliminacion_temperatura} \\
+\addlinespace
+Búsqueda por coordenadas & Recocido simulado & Desde $(A_1,B_1)$ coordenadas se queda en 1 acierto; el recocido llega al óptimo, 2 &
+Subsección~\ref{sec:recocido}; caso \ruta{recocido_contraejemplo} \\
+\addlinespace
+Reparto uniforme & UCB1 & 7 valores de $B$, 100 repeticiones; mismas tablas que la sección~\ref{sec:reparto} &
+Sección~\ref{sec:reparto}; caso \ruta{ucb1} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Cada pieza nueva tiene su tamaño de entrada, la deducción de $T(n)$, la garantía citada o el
+contraejemplo, y la medición con al menos cinco tamaños contrastada con $T(n)$:
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}}
+\toprule
+Pieza & $T(n)$ & Garantía o contraejemplo & Medición \\
+\midrule
+Eliminación sucesiva (y con temperatura) & $Q=\Theta(m\log n)$ consultas; tiempo $O(m(\log n+\log m))$ &
+Karnin, Koren y Somekh (2013), citada como aproximación; vacía con las brechas reales &
+5 tamaños de $n$ y 5 de $m$, con y sin temperatura; consultas iguales a la fórmula \\
+\addlinespace
+Recocido simulado & $O(\mathcal{I}(L+k_{\max}+n))$; $n\cdot D$ generaciones &
+Contraejemplo de $(A_1,B_1)$; convergencia asintótica de Hajek (1988) &
+5 tamaños de $n$, $R^2=0{,}999$; comparación con coordenadas con el mismo $B$ \\
+\addlinespace
+UCB1 frente a uniforme & $O(Kn+KL+B'(K+L))$ y $O(Kn+KL+B'L)$ &
+Auer y otros (2002), citada como aproximación &
+5 tamaños de $n$; 7 valores de $B$ con datos reales \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Los comandos de los casos de control están en el README del repositorio; cada uno guarda el
+resultado, el tiempo y la traza con semilla fija en \ruta{resultados/controles/}.
 \newpage
 
 \input{secciones/01_formalizacion}
