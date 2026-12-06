@@ -86,6 +86,62 @@ Las dos cifras salen también al ejecutar el algoritmo sobre el oráculo sintét
 traza ronda por ronda, guardada en \ruta{resultados/controles/}, y coinciden con las de la
 guía.
 
+\paragraph{Rondas, factibilidad y contraste.} Sin tope, la guía cuenta $R=\log_2|\conf|$
+rondas, cada una con a lo sumo $|\conf|\,n_0$ consultas, y la cota
+$|\conf|\,n_0\log_2|\conf|=O(|\conf|\log|\conf|)$, válida si se cumple la factibilidad
+$n_0\,2^{R-1}\le n$: que la última ronda no pida más instancias de las que hay. Aquí no se
+cumple: con $|\conf|=32\,768$, $R=15$ y $2^{14}=16\,384>100$; con $98\,304$, $R=16$ y
+$2^{15}=32\,768>100$. Por eso se usa $k_r=\min(n_0\,2^r,n)$ y el consumo es la suma ronda por
+ronda del teorema~\ref{teo:consultas-es}, no la cota. El contraste:
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+$|\conf|$ & Con tope (control) & Cota sin tope $|\conf|\,R$ & Exhaustiva $|\conf|\cdot n$ \\
+\midrule
+$32\,768$ & $280\,376$ & $491\,520$ & $3\,276\,800$ \\
+$98\,304$ & $841\,428$ & $1\,572\,864$ & $9\,830\,400$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Con tope se gasta el 57\,\% de la cota sin tope (el 53\,\% con temperatura) y el
+8{,}6\,\% de la evaluación exhaustiva en los dos espacios. Las tablas siguientes son las 2.1 y 2.2 de la guía,
+reproducidas desde las trazas de \ruta{resultados/controles/} (el $k_r$ nominal es
+$n_0\,2^r$):
+
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{rrrrr@{\hspace{14pt}}rrrrr}
+\toprule
+\multicolumn{5}{c}{$|\conf|=32\,768$ (tabla 2.1)} & \multicolumn{5}{c}{$|\conf|=98\,304$, temperatura (tabla 2.2)} \\
+\cmidrule(r){1-5}\cmidrule(l){6-10}
+$r$ & $|C_r|$ & nominal & usado & consultas & $r$ & $|C_r|$ & nominal & usado & consultas \\
+\midrule
+0 & 32\,768 & 1 & 1 & 32\,768 & 0 & 98\,304 & 1 & 1 & 98\,304 \\
+1 & 16\,384 & 2 & 2 & 32\,768 & 1 & 49\,152 & 2 & 2 & 98\,304 \\
+2 & 8\,192 & 4 & 4 & 32\,768 & 2 & 24\,576 & 4 & 4 & 98\,304 \\
+3 & 4\,096 & 8 & 8 & 32\,768 & 3 & 12\,288 & 8 & 8 & 98\,304 \\
+4 & 2\,048 & 16 & 16 & 32\,768 & 4 & 6\,144 & 16 & 16 & 98\,304 \\
+5 & 1\,024 & 32 & 32 & 32\,768 & 5 & 3\,072 & 32 & 32 & 98\,304 \\
+6 & 512 & 64 & 64 & 32\,768 & 6 & 1\,536 & 64 & 64 & 98\,304 \\
+7 & 256 & 128 & 100 & 25\,600 & 7 & 768 & 128 & 100 & 76\,800 \\
+8 & 128 & 256 & 100 & 12\,800 & 8 & 384 & 256 & 100 & 38\,400 \\
+9 & 64 & 512 & 100 & 6\,400 & 9 & 192 & 512 & 100 & 19\,200 \\
+10 & 32 & 1\,024 & 100 & 3\,200 & 10 & 96 & 1\,024 & 100 & 9\,600 \\
+11 & 16 & 2\,048 & 100 & 1\,600 & 11 & 48 & 2\,048 & 100 & 4\,800 \\
+12 & 8 & 4\,096 & 100 & 800 & 12 & 24 & 4\,096 & 100 & 2\,400 \\
+13 & 4 & 8\,192 & 100 & 400 & 13 & 12 & 8\,192 & 100 & 1\,200 \\
+14 & 2 & 16\,384 & 100 & 200 & 14 & 6 & 16\,384 & 100 & 600 \\
+& & & & & 15 & 3 & 32\,768 & 100 & 300 \\
+\midrule
+\multicolumn{4}{l}{Total} & $280\,376$ & \multicolumn{4}{l}{Total} & $841\,428$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
 \paragraph{Generaciones nuevas (D11).} Con caché, la ronda $r$ solo genera
 $m_r(k_r-k_{r-1})$. Con las mismas hipótesis, la ronda 0 genera $m$, las rondas $1$ a $s-1$
 generan $m/2$ cada una y la ronda $s$ genera $(m/2^s)(n-2^{s-1})$; después ya no hay
@@ -135,6 +191,38 @@ $280\,376/(8\cdot20\,000\cdot15)\approx0{,}12$: la cota queda negativa y no dice
 puntaje todo-o-nada y precisiones bajas, una muestra de 1 o 2 instancias casi siempre da 0
 aciertos (sección~\ref{sec:reparto}), y en las primeras rondas el desempate decide quién
 sigue.
+
+\paragraph{Comparación con el reparto uniforme, con el mismo $B$.} La guía pide contrastar
+esta garantía con la del uniforme (proposición~\ref{prop:uniforme-guia}), que con
+$m=\lfloor B/K\rfloor$ muestras por brazo da $\Pr[\hat c\ne c^*]\le\sum_{c\ne c^*}e^{-m\Delta_c^2}$.
+Para llegar a una probabilidad de error $\delta$, el uniforme necesita del orden de
+$B\approx(K/\Delta_{\min}^2)\ln(K/\delta)$, porque todos los brazos reciben las muestras que
+exige la brecha más pequeña; la eliminación sucesiva necesita
+$B\approx8H_2\log_2K\ln(3\log_2K/\delta)$, y como $H_2=\max_i i/\Delta_i^2\le K/\Delta_{\min}^2$,
+gasta menos cuando las brechas son variadas: descarta pronto los brazos malos y concentra las
+muestras en los buenos. El precio es el factor $8\log_2K$. Con los 117 brazos reales
+(\ruta{resultados/reparto/cotas.csv}):
+
+\begin{center}
+\small
+\begin{tabular}{rccc}
+\toprule
+$B$ & Uniforme, $\sum_c e^{-m\Delta_c^2}$ & Eliminación sucesiva (Karnin) & Observado, uniforme: $\Pr[\hat c\ne c^*]$ \\
+\midrule
+2\,340 & $94{,}7$ & $20{,}6$ & $0{,}86$ \\
+5\,850 & $71{,}9$ & $20{,}5$ & $0{,}73$ \\
+11\,700 & $48{,}7$ & $20{,}5$ & $0{,}00$ \\
+\midrule
+\multicolumn{4}{l}{$B$ necesario para $\delta=0{,}1$: uniforme $3\,505\,086$; eliminación sucesiva $8\,785\,957$} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Las dos son vacías con estos presupuestos. Aquí $H_2=30\,000$ y
+$K/\Delta_{\min}^2=1\,170\,000$: la eliminación sucesiva gana un factor 39 en la constante del
+problema, pero el factor $8\log_2 117\approx55$ se lo come, y con estas brechas casi iguales
+el uniforme necesita menos. Con brechas más separadas el orden se invierte. Ninguna de las dos
+cuentas con que el lote es finito: con $m=n$ la estimación es exacta.
 
 \subsection{Medición con el modelo sintético}
 

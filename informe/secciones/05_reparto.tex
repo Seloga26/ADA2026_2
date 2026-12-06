@@ -100,6 +100,34 @@ probabilidad $2Ke^{-m\Delta^2/2}$ todos los brazos tienen error menor que $\Delt
 caso $p_{\hat c}>\hat p_{\hat c}-\Delta/2\ge\hat p_{c^*}-\Delta/2>p_{c^*}-\Delta$.
 \end{proof}
 
+La guía (proposición 2.4.1) pide la versión por brazo, más ajustada, con
+$\Delta_c=p_{c^*}-p_c$ y el algoritmo tal como lo define: $m=\lfloor B/|\conf|\rfloor$
+consultas a cada brazo y, en total, $|\conf|\,m\le B$.
+
+\begin{proposicion}[Proposición 2.4.1 de la guía]\label{prop:uniforme-guia}
+Si cada consulta del brazo $c$ es una variable de Bernoulli de media $p_c$, independiente de
+las demás, y $c^*$ es el único brazo óptimo, entonces
+\[
+  \Pr[\hat c\ne c^*]\;\le\;\sum_{c\ne c^*}\exp\bigl(-m\,\Delta_c^2\bigr).
+\]
+Más en general, para todo $d>0$, $\Pr[\Delta_{\hat c}\ge d]\le\sum_{c:\,\Delta_c\ge d}\exp(-m\Delta_c^2)$.
+\end{proposicion}
+\begin{proof}
+Si se elige $c\ne c^*$, entonces $\hat p_c\ge\hat p_{c^*}$. La diferencia
+$\hat p_c-\hat p_{c^*}=\sum_{i=1}^m X_i/m-\sum_{i=1}^m Y_i/m$ es una suma de $2m$ variables
+independientes, cada una en un intervalo de longitud $1/m$, con media $-\Delta_c$. Por
+Hoeffding~\cite{hoeffding1963},
+$\Pr[\hat p_c-\hat p_{c^*}\ge0]\le\exp\bigl(-2\Delta_c^2/\sum_i(1/m)^2\bigr)
+=\exp\bigl(-2\Delta_c^2/(2/m)\bigr)=\exp(-m\Delta_c^2)$. La cota de la unión sobre los $c\ne c^*$
+da la primera desigualdad; sumar solo sobre los $c$ con $\Delta_c\ge d$ da la segunda.
+\end{proof}
+
+\paragraph{Costo del uniforme según la guía.} Calcular $m$, hacer las $|\conf|\,m\le B$
+consultas acumulando aciertos y recorrer los $|\conf|$ estimadores para elegir el mayor cuesta
+$T(|\conf|,B)=O(B+|\conf|)$, sin contar el oráculo. Es el teorema~\ref{teo:reparto-costo} con
+$B'=B$, sin preparar órdenes de instancias y con $L$ constante. UCB1 recalcula los
+$|\conf|$ índices en cada consulta, porque $\ln t$ cambia: $O(B\cdot|\conf|)$ en la implementación directa.
+
 \paragraph{UCB1.} Sea $\Delta_j=p^*-p_j$ y $R_t=\sum_j\Delta_j\,\mathrm{E}[m_j]$ el
 arrepentimiento acumulado esperado. El teorema 1 de Auer, Cesa-Bianchi y
 Fischer~\cite{auer2002} establece, para recompensas en $[0,1]$ independientes e
@@ -115,7 +143,13 @@ idénticamente distribuidas en cada brazo,
   independientes y un brazo se agota tras $n$ tiradas. La cota se cita como aproximación,
   no como garantía demostrada para esta variante.
   \item Acota el arrepentimiento \textbf{acumulado}, no la probabilidad de entregar la mejor
-  configuración, que es lo que pide el proyecto.
+  configuración, que es lo que pide el proyecto. El teorema habla de
+  $\mathrm{E}[m_j]$, cuántas veces se tiró cada brazo subóptimo durante las $t$ tiradas, y no
+  de ninguna regla para recomendar un brazo al final: un $R_t$ pequeño dice que se gastó poco
+  en brazos malos, pero no cuál de los brazos muestreados tiene el mayor $\hat p_j$ al agotar
+  $B$, ni con qué probabilidad ese es $c^*$. Por eso no se puede leer como
+  $\Pr[\hat c=c^*]$; la cota que sí habla de la elección final es la del uniforme
+  (proposición~\ref{prop:uniforme-guia}).
   \item Con estos datos es \textbf{vacía}: las brechas son pequeñas (la menor, $0{,}01$) y
   con $t=2\,340$ la cota da unas $96\,401$, cuando $2\,340$ tiradas no pueden acumular más
   de $2\,340\cdot 0{,}20=468$. El promedio observado fue $218$. La
@@ -175,6 +209,63 @@ exactamente el mejor brazo, UCB1 no siempre gana: pierde con $B=585$ y con $B=2\
 brazos están muy juntos (20, 19 y 19\,\%) y separarlos requiere más muestras que las
 disponibles. Con $B=11\,700=Kn$ ambos evalúan todo y coinciden. Estas cifras describen estos
 117 brazos y este lote; no se extienden a otras instancias.
+
+\paragraph{Frecuencia del óptimo y arrepentimiento simple frente a la cota.} La guía pide,
+para varios $B$ y al menos 100 repeticiones, la frecuencia con la que cada método elige una
+configuración óptima y el arrepentimiento simple promedio $p_{c^*}-p_{\hat c}$, contrastados
+con la cota del uniforme. El conjunto es el subconjunto explícito de los 117 brazos (D25),
+con $p_c$ su precisión sobre las 100 instancias; hay un solo óptimo, de 20\,\%
+(módulo \ruta{cota_reparto} de \ruta{busqueda_prompt/experimentos}, archivo
+\ruta{resultados/reparto/cotas.csv}).
+
+\begin{center}
+\begin{tikzpicture}
+\begin{semilogxaxis}[width=0.48\textwidth, xlabel={$B$}, ylabel={frecuencia del óptimo},
+  ymin=0, ymax=1.05, legend pos=north west, legend style={font=\scriptsize}]
+\addplot+[mark=*] table[x=B, y=optima_uniforme, col sep=comma]{../resultados/reparto/cotas.csv};
+\addplot+[mark=square*] table[x=B, y=optima_ucb1, col sep=comma]{../resultados/reparto/cotas.csv};
+\legend{uniforme, UCB1}
+\end{semilogxaxis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{semilogxaxis}[width=0.48\textwidth, xlabel={$B$},
+  ylabel={arrepentimiento simple (puntos)}, ymin=0, legend pos=north east,
+  legend style={font=\scriptsize}]
+\addplot+[mark=*] table[x=B, y=arrepentimiento_simple_uniforme, col sep=comma]{../resultados/reparto/cotas.csv};
+\addplot+[mark=square*] table[x=B, y=arrepentimiento_simple_ucb1, col sep=comma]{../resultados/reparto/cotas.csv};
+\legend{uniforme, UCB1}
+\end{semilogxaxis}
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabular}{rrcccccc}
+\toprule
+ & & \multicolumn{2}{c}{Cota de la prop.~\ref{prop:uniforme-guia}} & \multicolumn{2}{c}{$\Pr[\Delta_{\hat c}\ge0{,}10]$ observada} & \multicolumn{2}{c}{Arrep.\ simple (puntos)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+$B$ & $m$ & $\hat c\ne c^*$ & $\Delta_{\hat c}\ge0{,}10$ & uniforme & UCB1 & uniforme & UCB1 \\
+\midrule
+234 & 2 & $113{,}6$ & $58{,}1$ & $0{,}27$ & $0{,}26$ & $7{,}47$ & $7{,}48$ \\
+585 & 5 & $110{,}1$ & $55{,}4$ & $0{,}12$ & $0{,}15$ & $5{,}89$ & $6{,}32$ \\
+1\,170 & 10 & $104{,}6$ & $51{,}3$ & $0{,}09$ & $0{,}03$ & $5{,}62$ & $4{,}65$ \\
+2\,340 & 20 & $94{,}7$ & $43{,}9$ & $0{,}03$ & $0{,}00$ & $3{,}95$ & $3{,}37$ \\
+2\,925 & 25 & $90{,}2$ & $40{,}6$ & $0{,}00$ & $0{,}01$ & $3{,}51$ & $2{,}74$ \\
+5\,850 & 50 & $71{,}9$ & $27{,}9$ & $0{,}00$ & $0{,}00$ & $2{,}02$ & $1{,}14$ \\
+11\,700 & 100 & $48{,}7$ & $13{,}5$ & $0{,}00$ & $0{,}00$ & $0{,}00$ & $0{,}00$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Contraste.} La cota es vacía en todos los $B$: pasa de 1 porque hay 116 términos
+y las brechas son pequeñas (dos brazos a $0{,}01$ y cuatro a $0{,}03$). Para que baje de $0{,}1$
+harían falta $m=29\,958$ muestras por brazo, $B\approx3{,}5$ millones
+(\ruta{resultados/reparto/presupuesto_necesario.csv}), cuando cada brazo solo tiene 100
+instancias. Lo observado es mucho mejor que la cota: con $B=2\,340$ el uniforme queda a 10
+puntos o más del óptimo en el 3\,\% de las repeticiones, y con $B=11\,700$ ($m=n$) la
+estimación es exacta y los dos aciertan siempre, algo que la cota no ve porque supone
+muestras con reposición. El arrepentimiento simple baja con $B$ en los dos, y UCB1 queda por
+debajo desde $B=1\,170$, la misma lectura que la precisión media.
 
 \paragraph{Configuraciones entregadas.} $B=2\,340$ y semilla 1 se fijaron antes de ver los
 resultados. Los dos eligieron rol 1, estrategia 1, formato 3, estilo 5, cierre 3, con
