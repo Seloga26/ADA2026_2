@@ -227,15 +227,21 @@ cuenta personal, sobre la carpeta de Drive `oraculo_ada` (caché, registros y sa
 | Línea cortada del registro de B | `escribir_registro` cierra la línea antes de agregar; prueba que lo reproduce; registro real intacto |
 | Notebook de evaluación desde un clon limpio | 2026-12-05, Colab: 4 entregas, sin errores; coincide con `matriz_por_instancia.csv` en 10 instancias de búsqueda |
 | Conclusiones del informe | `informe/secciones/09_conclusiones.tex` (sección 8 del PDF, 29 páginas) |
-| Pruebas | 265 pasan con `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider` (en la máquina de Sebastián `uv run` falla) |
+| Informe y manual cerrados tras la lectura completa | `informe/informe_entrega_final.pdf` (30 páginas), `docs/manual_tecnico.pdf`; T(n) deducido en 3.4 |
+| Notebook de uniforme y UCB1 ejecutado | `notebooks/busqueda_reparto.ipynb` |
+| Diapositivas de la sustentación | `informe/sustentacion.pdf` |
+| Pruebas | 269 pasan con `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider` (en la máquina de Sebastián `uv run` falla) |
 
 ### Pendiente
 
 | Tarea | Responsable | Fecha |
 |---|---|---|
-| Repasar el PDF completo y cerrar el informe | Sebastián; Dylber revisa | domingo 6 |
-| README, carpeta de entrega y etiqueta `entrega-final` | Sebastián | domingo 6 |
-| Sustentación: repasar juntos la reducción (D9) y simulacro cronometrado | Los dos | domingo 6 |
+| Ejecutar en Colab la tarea `evidencia` y guardar la copia ejecutada en `resultados/segunda_campana/busqueda_segunda_entrega_evidencia.ipynb` | Sebastián | domingo 6 |
+| Guardar una copia ejecutada de `notebooks/evaluacion.ipynb` | Sebastián | domingo 6 |
+| Regenerar `informe/informe_entrega_final.pdf` y `docs/manual_tecnico.pdf` si cambia algo | Sebastián | domingo 6 |
+| Revisar el informe y los commits del 5 de diciembre | Dylber | domingo 6 |
+| `git push` y etiqueta `entrega-final` | Sebastián (manual) | domingo 6 |
+| Sustentación: reducción y T(n) sin notas, simulacro cronometrado | Los dos | domingo 6 |
 
 ### Riesgos abiertos
 
