@@ -59,9 +59,12 @@ un $\sigma$ conocido.
 \subsection{Parte 2: búsqueda con consultas limitadas o ruidosas}
 
 \paragraph{Contexto.} El oráculo es un modelo de lenguaje y cada consulta es una
-generación en GPU. Con temperatura $0{,}0$ la generación es, en principio, determinista
-(D2). En GPU pueden aparecer diferencias numéricas pequeñas; esto es una inferencia, no
-una medición. El caché hace repetibles las consultas ya hechas. Por eso la variabilidad
+generación en GPU. Con temperatura $0{,}0$ la decodificación es codiciosa (D2), pero el
+resultado no se repite exactamente entre sesiones: al generar de nuevo el 2026-12-06, una
+configuración de 20 aciertos en 100 dio 16 y otra de 17 dio 17
+(subsección~\ref{sec:reproducibilidad}). Dentro de una búsqueda, el caché devuelve siempre la
+misma respuesta para cada (configuración, instancia, semilla), así que $\Acc$ es determinista
+para el algoritmo y las consultas ya hechas son repetibles. Por eso la variabilidad
 relevante no viene del modelo sino de qué instancias se miden, en coherencia con el
 análisis de la sección~\ref{sec:reduccion}.
 

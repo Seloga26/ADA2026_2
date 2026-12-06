@@ -489,7 +489,7 @@ fecha exacta de la ejecución no quedó registrada.
 ## 7. Validación
 
 - Las pruebas automáticas están en `tests/`. Con `uv run pytest` o
-  `.venv/Scripts/python.exe -m pytest` pasan **309 pruebas** (comprobado el 2026-12-06).
+  `.venv/Scripts/python.exe -m pytest` pasan **310 pruebas** (comprobado el 2026-12-06).
   En Windows puede fallar el directorio temporal de pytest con `PermissionError`; se
   resuelve con `--basetemp=<carpeta propia>`.
 - La validación con `oraculo.validar` (87 instancias) se usa **una sola vez por
@@ -504,6 +504,13 @@ fecha exacta de la ejecución no quedó registrada.
   editar nada y sus resultados coinciden con `matriz_por_instancia.csv`. La prueba encontró
   un error de sintaxis en la celda 5, ya corregido; `tests/test_notebooks.py` revisa ahora la
   sintaxis de todas las celdas de todos los notebooks.
+- **Reproducibilidad entre sesiones.** El 2026-12-06 se ejecutó el notebook de evaluación
+  sin caché con las 100 instancias de búsqueda (copia en `resultados/evaluacion/`, con su
+  `LEEME.md`): estilo 3 dio 16 de 100 (20 en la campaña) y estilo 5, 17 de 100 (17). Con
+  temperatura 0 el resultado no se repite exactamente entre sesiones; la causa probable,
+  sin comprobar, es que la celda 1 instala la última versión de `transformers`, `accelerate`
+  y `bitsandbytes`. Dentro de una búsqueda el caché fija cada respuesta. Las entregas no se
+  cambiaron (D21).
 - Validación de las entregas de `segunda-entrega/` (D21), en
   `resultados/validacion/validaciones.json`: backtracking y coordenadas (estilo 3), 18,4 %
   (16 de 87), reutilizada de la primera entrega; uniforme y UCB1 (estilo 5), 14,9 % (13 de

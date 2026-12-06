@@ -87,3 +87,41 @@ Otras inconsistencias comprobadas:
   \item \textbf{Datos privados.} Pueden traer familias de restricciones que no están en los
     datos visibles, de modo que la precisión de esta entrega no anticipa la de ese conjunto.
 \end{itemize}
+
+\subsection{Reproducibilidad entre sesiones}
+\label{sec:reproducibilidad}
+
+El 2026-12-06 se ejecutó \ruta{notebooks/evaluacion.ipynb} desde un clon de \ruta{main}, sin
+editar celdas y sin caché. Como no se tienen los datos privados, se le dieron las 100
+instancias de búsqueda (no las de validación, D21, ni las descartadas, D22), cuyos aciertos
+de la campaña están en \ruta{matriz_por_instancia.csv}. La copia ejecutada está en
+\ruta{resultados/evaluacion/}.
+
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+Configuración & Campaña (caché) & Generación nueva (2026-12-06) \\
+\midrule
+Estilo 3: backtracking y coordenadas & 20 de 100 & 16 de 100 \\
+Estilo 5: reparto uniforme y UCB1 & 17 de 100 & 17 de 100 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Con temperatura $0{,}0$ el resultado no se repitió exactamente: la configuración entregada por
+el exacto y por coordenadas perdió 4 aciertos. La causa probable, que es una inferencia y no
+se comprobó, es que la celda de instalación toma la última versión de \texttt{transformers},
+\texttt{accelerate} y \texttt{bitsandbytes}, distinta de la que se usó en la campaña, que no
+quedó registrada; un cambio numérico pequeño basta para romper empates casi exactos en la
+decodificación codiciosa con el modelo cuantizado. Otra posibilidad es el no determinismo
+numérico de la GPU.
+
+Qué cambia y qué no: los resultados de la búsqueda, el óptimo del subcatálogo y la validación
+se obtuvieron con las generaciones de su momento, guardadas en caché, y siguen siendo lo que se
+midió; dentro de cada búsqueda la respuesta de cada consulta es fija, así que los lemas y la
+exactitud del backtracking sobre esas respuestas se mantienen. Lo que no se puede afirmar es
+que una corrida nueva repita esas cifras: diferencias de 1 a 4 puntos entre configuraciones
+quedan dentro de esta variación, además del ruido de muestreo. Las entregas no se cambiaron
+después de ver este resultado (D21): elegir con él sería usar un dato posterior a la
+congelación.

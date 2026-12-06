@@ -239,13 +239,13 @@ cuenta personal, sobre la carpeta de Drive `oraculo_ada` (caché, registros y sa
 | Evidencia ejecutada de la segunda campaña | `resultados/segunda_campana/busqueda_segunda_entrega_evidencia.ipynb` (2026-12-05): todo coincide con el repositorio, 0 generaciones nuevas; prueba en `tests/test_notebooks.py` |
 | Guía de la segunda entrega (G1): eliminación sucesiva con temperatura, recocido y casos de control (D27 a D31) | `resultados/controles/` (280 376, 841 428, contraejemplo 1 frente a q con q ∈ {2, 3, 5, 10, 20}, UCB1 coincide); `resultados/eliminacion/`, `resultados/recocido/`; informe: subsección del recocido, sección de la eliminación sucesiva y tabla de requisitos; README «Casos de control» |
 | Guía completa de la segunda entrega: contraejemplo oficial con varios q, teorema 2.3.1 (voraz), factibilidad y tablas 2.1 y 2.2, proposición 2.4.1 y cotas frente a lo observado (D32) | `resultados/voraz/`, `resultados/reparto/cotas.csv`; informe 4.5, 5 y 6 |
-| Pruebas | 309 pasan con `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider` (en la máquina de Sebastián `uv run` falla) |
+| Copia ejecutada del notebook de evaluación | `resultados/evaluacion/evaluacion_ejecutado_2026-12-06.ipynb` (clon de `main`, sin editar celdas, 100 instancias de búsqueda): 16 % y 17 %; prueba en `tests/test_notebooks.py`; informe, subsección de reproducibilidad |
+| Pruebas | 310 pasan con `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider` (en la máquina de Sebastián `uv run` falla) |
 
 ### Pendiente
 
 | Tarea | Responsable | Fecha |
 |---|---|---|
-| Guardar una copia ejecutada de `notebooks/evaluacion.ipynb` | Sebastián | domingo 6 |
 | Regenerar `informe/informe_entrega_final.pdf` y `docs/manual_tecnico.pdf` si cambia algo | Sebastián | domingo 6 |
 | Revisar el informe y los commits del 5 y el 6 de diciembre (eliminación sucesiva, recocido, controles) | Dylber | domingo 6 |
 | `git push` y etiqueta `entrega-final` | Sebastián (manual) | domingo 6 |
@@ -256,6 +256,7 @@ cuenta personal, sobre la carpeta de Drive `oraculo_ada` (caché, registros y sa
 - Datos privados con familias fuera de IFEvalG: `oraculo.py` lanzaría `KeyError`. No se ha podido confirmar.
 - `notebooks/evaluacion.ipynb` clona `main`: cualquier cambio posterior a la etiqueta `entrega-final` lo vería la docente.
 - Colab gratuito y Pay As You Go cortan sesiones inactivas: pestaña visible y equipo sin suspenderse.
+- Reproducibilidad entre sesiones: con generación nueva (2026-12-06) estilo 3 dio 16 de 100 frente a 20 en la campaña; estilo 5, 17 frente a 17. Causa probable: versiones de las bibliotecas sin fijar en la celda 1 (inferencia). Documentado en el informe; las entregas no se cambian (D21).
 
 ## 9. Mantenimiento de esta guía
 
