@@ -11,7 +11,8 @@ etiqueta `primera-entrega`.
 | Documento | Ubicación |
 |---|---|
 | Informe técnico (formalización, reducción, algoritmos, T(n), experimentos) | `informe/` (fuente LaTeX); PDF en `informe/informe_entrega_final.pdf` |
-| Manual técnico (entorno, arquitectura, uso, validación y límites) | [`docs/manual_tecnico.md`](docs/manual_tecnico.md) |
+| Manual técnico (entorno, arquitectura, uso, validación y límites) | [`docs/manual_tecnico.md`](docs/manual_tecnico.md); PDF en `docs/manual_tecnico.pdf` |
+| Diapositivas de la sustentación | `informe/sustentacion.pdf` (fuente `informe/sustentacion.tex`) |
 | Decisiones del proyecto (D1 a D26) | Anexo del informe y `AGENTS.md`, sección 5 |
 | Bitácora de las sesiones | `docs/bitacora/` |
 
