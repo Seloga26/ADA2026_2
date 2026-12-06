@@ -232,8 +232,8 @@ cuenta personal, sobre la carpeta de Drive `oraculo_ada` (caché, registros y sa
 | Uniforme y UCB1 (B7), barrido de coordenadas (B6), manual (B13) | Integrados por Dylber (PR #20 a #22) y revisados por Sebastián el 2026-12-05; secciones 04 y 05 |
 | Línea cortada del registro de B | `escribir_registro` cierra la línea antes de agregar; prueba que lo reproduce; registro real intacto |
 | Notebook de evaluación desde un clon limpio | 2026-12-05, Colab: 4 entregas, sin errores; coincide con `matriz_por_instancia.csv` en 10 instancias de búsqueda |
-| Conclusiones del informe | `informe/secciones/09_conclusiones.tex` (sección 8 del PDF, 29 páginas) |
-| Informe y manual cerrados tras la lectura completa | `informe/informe_entrega_final.pdf` (30 páginas), `docs/manual_tecnico.pdf`; T(n) deducido en 3.4 |
+| Conclusiones del informe | `informe/secciones/09_conclusiones.tex` (sección 9 del PDF; informe de 42 páginas el 2026-12-06) |
+| Informe y manual cerrados tras la lectura completa | `informe/informe_entrega_final.pdf` (42 páginas, regenerado el 2026-12-06), `docs/manual_tecnico.pdf`; T(n) deducido en 3.4 |
 | Notebook de uniforme y UCB1 ejecutado | `notebooks/busqueda_reparto.ipynb` |
 | Diapositivas de la sustentación | `informe/sustentacion.pdf` |
 | Evidencia ejecutada de la segunda campaña | `resultados/segunda_campana/busqueda_segunda_entrega_evidencia.ipynb` (2026-12-05): todo coincide con el repositorio, 0 generaciones nuevas; prueba en `tests/test_notebooks.py` |

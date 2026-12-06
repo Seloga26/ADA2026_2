@@ -67,6 +67,12 @@ uv run pytest
 Si `uv run` falla en Windows, con el entorno ya creado:
 `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp=<carpeta temporal>`.
 
+**Sin `uv`.** El paquete `busqueda_prompt` solo usa la biblioteca estándar, así que todos los
+comandos de este README funcionan con cualquier Python 3.12, ejecutados desde la raíz del
+repositorio, quitando `uv run`. Por ejemplo,
+`python -m busqueda_prompt.experimentos.controles todos`. Las pruebas necesitan además
+`pytest` (`python -m pip install pytest` y luego `python -m pytest`).
+
 ## Ejemplo pequeño
 
 Corre en local, con el oráculo sintético y semilla fija:
@@ -102,8 +108,9 @@ tiempo y la traza en `resultados/controles/<caso>.json` y `<caso>_traza.csv`. Te
 | Todos los anteriores | `uv run python -m busqueda_prompt.experimentos.controles todos` | |
 
 "Consultas" son todas las evaluaciones (configuración, instancia) de cada ronda, como las
-cuenta la guía; con caché, las generaciones nuevas son 140 288 y 420 864 (D29). Si `uv run`
-falla en Windows, use `.venv/Scripts/python.exe -m ...` con el mismo módulo.
+cuenta la guía; con caché, las generaciones nuevas son 140 288 y 420 864 (D29). Sin `uv`,
+quite `uv run`: `python -m busqueda_prompt.experimentos.controles <caso>` desde la raíz del
+repositorio.
 
 ## Reproducir los experimentos en local
 
