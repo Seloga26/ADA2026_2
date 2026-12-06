@@ -1,0 +1,247 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetheme{default}
+\usecolortheme{beaver}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\newcommand{\Acc}{\operatorname{Acc}}
+\newcommand{\conf}{\mathcal{C}}
+
+\title{Proyecto Oráculo}
+\subtitle{Selección de configuraciones de prompt con presupuesto de consultas}
+\author{Sebastián López \and Dylber Cabrera}
+\institute{ADAG1 · Análisis y Diseño de Algoritmos, 2026-2}
+\date{Entrega final}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{El problema}
+\begin{itemize}
+  \item Un prompt se arma con 5 ranuras: rol, estrategia, formato, estilo y cierre, con
+  8 opciones cada una: $|\conf|=8^5=32\,768$ configuraciones.
+  \item Cada instancia exige restricciones de formato; el puntaje es \textbf{todo-o-nada}.
+  \item Evaluar una configuración en una instancia es una \textbf{generación} de
+  \texttt{qwen17b} en una T4: $1{,}99$ s.
+  \item Evaluarlo todo sobre las 100 instancias: $3\,276\,800$ generaciones, unos 75 días.
+\end{itemize}
+\vspace{0.5em}
+\textbf{Objetivo:} encontrar una buena configuración gastando pocas generaciones, y
+demostrar qué tan eficiente es cada algoritmo.
+\end{frame}
+
+\begin{frame}{Formalización: dos partes}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{Parte 1: oráculo exacto}
+\begin{itemize}
+  \item Entrada: $(L,k_1,\dots,k_L,R,\sigma,I)$.
+  \item Salida: $c\in\conf$.
+  \item Objetivo: $\max_c \Acc(c)$.
+  \item Tamaño: $L$, los $k_i$, $|R|$ y $n$; $|\conf|=\prod_i k_i$ es exponencial en $L$.
+\end{itemize}
+\column{0.5\textwidth}
+\textbf{Parte 2: consultas limitadas}
+\begin{itemize}
+  \item Entrada: $I$, $B$, semilla y las candidatas.
+  \item Salida: $m_j$ por configuración y $c^*$.
+  \item Objetivo: $\max\Acc(c^*)$ con $\sum_j m_j\le B$.
+  \item Candidatas: \textbf{catálogo implícito} (exacto, coordenadas) o \textbf{lista
+  explícita} de $K$ brazos (uniforme, UCB1, $K=117$).
+\end{itemize}
+\end{columns}
+\vspace{0.5em}
+$B$ cuenta generaciones nuevas por (configuración, instancia, semilla); el caché no cobra
+lo ya generado.
+\end{frame}
+
+\begin{frame}{NP-dureza: reducción desde 3-SAT}
+\textbf{CONFIG-EXACTA:} ¿existe $c$ con $\Acc(c)\ge t$? ($L$ y $k_i$ son parte de la entrada.)
+\begin{enumerate}
+  \item Una categoría por variable $x_i$, con opciones \emph{falso} y \emph{verdadero}.
+  \item Una regla $r_j$ por cláusula $D_j$; \emph{verdadero} de $x_i$ satisface $r_j$ si
+  $x_i\in D_j$, y \emph{falso} si $\neg x_i\in D_j$.
+  \item $n=q$ instancias; la $j$ exige solo $r_j$. Umbral $t=1$.
+\end{enumerate}
+Tamaño $O(m+q)$: las $2^m$ configuraciones no se escriben.
+\begin{itemize}
+  \item[$\Rightarrow$] $\alpha$ satisface $\varphi$ $\Rightarrow$ $c_\alpha$ cumple las $q$
+  instancias: $\Acc=1$.
+  \item[$\Leftarrow$] $\Acc(c)=1$ $\Rightarrow$ cada cláusula tiene un literal verdadero.
+\end{itemize}
+CONFIG-EXACTA es NP-completo y maximizar $\Acc$ es NP-difícil. Con $L=5$ fijo, $|\conf|$ es
+constante: la dureza es de la familia general.
+\end{frame}
+
+\begin{frame}{Parte 2: complejidad de muestreo}
+La NP-dureza no se traslada: la pregunta es cuántas consultas hacen falta.
+\[
+\Pr\bigl(|\widehat{\Acc}_m(c)-\Acc(c)|\ge\varepsilon\bigr)\le 2e^{-2m\varepsilon^2}
+\quad\Rightarrow\quad
+m\ge\frac{\ln(2|\conf|/\delta)}{2\varepsilon^2}
+\]
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Candidatas ($\varepsilon=\delta=0{,}05$) & $m$ por candidata & Total \\
+\midrule
+Catálogo completo, $|\conf|=32\,768$ & $2\,818$ & $92{,}3$ millones \\
+Lista de $K=117$ brazos & $1\,691$ & $197\,847$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Ninguna cabe en 100 instancias: hay que \textbf{concentrar} el presupuesto.
+\end{frame}
+
+\begin{frame}{Exacto: backtracking con la cota D5}
+\begin{itemize}
+  \item Un nivel por ranura; hojas en orden lexicográfico.
+  \item En cada hoja, instancia por instancia: si $a+(n-j+1)\le a^*$, se abandona. Vale con
+  cualquier oráculo.
+  \item \textbf{Correcto:} devuelve la primera configuración con el máximo, como la fuerza
+  bruta (comprobado en 70 instancias sintéticas).
+\end{itemize}
+\textbf{Peor caso:} oráculo sin aciertos, $a^*=0$: ninguna hoja se abandona.
+\[
+T(n)=c_0+c_1N+c_2(N-|\conf|)+c_3L(N-1)+c_4|\conf|+(c_5+g)\,|\conf|\,n
+\]
+con $N=\sum_{\ell=0}^{L}\prod_{i\le\ell}k_i<2|\conf|$ nodos si todo $k_i\ge2$.
+\[
+T(n)=\Theta\bigl(|\conf|\,(n+L)\bigr),\qquad \text{generaciones}=|\conf|\cdot n .
+\]
+\end{frame}
+
+\begin{frame}{T(n) como recurrencia}
+\[
+T_L=c_1+c_4+(c_5+g)\,n,\qquad T_\ell=k_{\ell+1}T_{\ell+1}+k_{\ell+1}c_3L+c_1+c_2
+\]
+\[
+T_0=\prod_i k_i\,T_L+c_3L\sum_{\ell=1}^{L}P_\ell+(c_1+c_2)\sum_{\ell=0}^{L-1}P_\ell
+\]
+Con $k_i=k$:
+\[
+T(n)=k^L\bigl((c_5+g)n+c_1+c_4\bigr)+c_3L\,\tfrac{k(k^L-1)}{k-1}+(c_1+c_2)\tfrac{k^L-1}{k-1}+c_0
+\]
+\begin{itemize}
+  \item Proyecto: $k=8$, $L=5$: $N=37\,449$, $3\,276\,800$ generaciones.
+  \item Con temperatura (3 niveles): $|\conf|=98\,304$, $9\,830\,400$ generaciones.
+  \item La cota ahorra a lo sumo $a^\circ/n$ (proposición 1): con $a^\circ=20$ de 100, nada.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Exacto: medición y modelo real}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{tikzpicture}
+\begin{loglogaxis}[width=\linewidth, height=5.2cm, xlabel={$n$}, ylabel={generaciones},
+  title={$|\conf|=256$}, legend pos=north west, legend style={font=\tiny}]
+\addplot+[mark=square*] table[x=n, y=fuerza_bruta, col sep=comma]{../resultados/exacto/barrido_n.csv};
+\addplot+[mark=*] table[x=n, y=backtracking, col sep=comma]{../resultados/exacto/barrido_n.csv};
+\legend{fuerza bruta, cota D5}
+\end{loglogaxis}
+\end{tikzpicture}
+\column{0.5\textwidth}
+\begin{itemize}
+  \item Pendiente log-log frente a $n$: $1{,}00$ y $1{,}03$, lineal como predice $T(n)$.
+  \item Tiempo del peor caso: recta con $R^2=0{,}999$.
+  \item \textbf{Modelo real}, subcatálogo de 32 (D24): ganadora $(1,1,3,3,3)$ con
+  20\,\%, \textbf{óptimo único}; $2\,200$ generaciones nuevas, 0 abandonos.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Búsqueda por coordenadas}
+\begin{itemize}
+  \item Cambia una ranura a la vez y acepta solo mejoras estrictas.
+  \item \textbf{Monotonía} y \textbf{terminación}: a lo sumo $n$ cambios y
+  $\min(P,n+1)$ pasadas; termina en un \textbf{óptimo local por ranura}.
+  \item $T(n)\le n\bigl(1+p\sum_i|O_i|\bigr)=O(p\cdot L\cdot k_{\max}\cdot n)$: no depende
+  de $|\conf|$. Una pasada: $4\,000$ generaciones.
+  \item \textbf{Sin razón de aproximación:} 2 ranuras, una instancia que exige las dos
+  opciones 1; desde $(0,0)$ ningún vecino mejora: $0$ frente a $1$.
+  \item Modelo real: cuatro arranques, cuatro configuraciones distintas
+  (20, 17, 18 y 14\,\%).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Reparto uniforme frente a UCB1}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{tikzpicture}
+\begin{semilogxaxis}[width=\linewidth, height=5.4cm, xlabel={$B$},
+  ylabel={precisión de la ganadora (\%)}, legend pos=south east, legend style={font=\tiny}]
+\addplot+[mark=*] table[x=B, y=precision_media, col sep=comma]{../resultados/reparto/comparacion_reparto_uniforme.csv};
+\addplot+[mark=square*] table[x=B, y=precision_media, col sep=comma]{../resultados/reparto/comparacion_ucb1.csv};
+\legend{uniforme, UCB1}
+\end{semilogxaxis}
+\end{tikzpicture}
+\column{0.45\textwidth}
+\small
+\begin{itemize}
+  \item 117 brazos reales, 100 semillas por $B$, mismo $B$ para los dos.
+  \item Uniforme $O(Kn+KL+B'L)$; UCB1 $O(Kn+KL+B'(K+L))$.
+  \item Con $m=2$, el mejor brazo aparenta 0\,\% el 64\,\% de las veces.
+  \item UCB1 gana desde $B=1\,170$, por $0{,}6$ a $1{,}0$ puntos.
+  \item Cota de Auer: vacía ($96\,401$ frente a 468 posibles).
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Presupuesto: contador persistente y compartido}
+\begin{itemize}
+  \item Primera observación atendida: catálogo implícito frente a lista explícita.
+  \item Segunda: el contador era por arranque. Ahora es un archivo compartido por todas las
+  sesiones que \textbf{cobra antes de consultar} y fuerza la escritura a disco.
+  \item \textbf{Proposición 3:} con una sesión a la vez, el registro no pasa de
+  $11\,700+B_2$.
+  \item Segunda campaña: dos arranques, tres sesiones, dos cuentas:
+  $14\,400$ de $14\,400$; el código cortó el arranque 3 en el tope.
+  \item Corte real a mitad: lo cobrado y no generado cuenta de más, nunca de menos.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Entregas y validación}
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Algoritmo & Configuración & Búsqueda (100) & Validación (87) \\
+\midrule
+Backtracking & $(1,1,3,3,3)$ & 20\,\% & 18{,}4\,\% \\
+Coordenadas & $(1,1,3,3,3)$ & 20\,\% & 18{,}4\,\% \\
+Uniforme & $(1,1,3,5,3)$ & 17\,\% & 14{,}9\,\% \\
+UCB1 & $(1,1,3,5,3)$ & 17\,\% & 14{,}9\,\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \texttt{oraculo.validar} una vez por configuración, después de congelarla; no elige.
+  \item Las dos bajan al validar (sesgo de selección); la diferencia está dentro del ruido.
+  \item Notebook de evaluación probado desde un clon limpio, sin editar nada.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Conclusiones}
+\begin{itemize}
+  \item La parte 1 es NP-difícil (3-SAT); la parte 2 se analiza por muestreo.
+  \item El exacto es $\Theta(|\conf|\cdot n)$ en el peor caso, y la cota D5 no lo cambia.
+  \item Coordenadas cuesta $O(p\,L\,k_{\max}\,n)$, sin razón de aproximación.
+  \item Con $26\,100$ generaciones (0,8\,\% de la fuerza bruta), coordenadas halló la
+  configuración que el exacto confirmó como óptima en su subcatálogo.
+  \item UCB1 aprovecha algo mejor el mismo $B$ desde $B=1\,170$.
+  \item \textbf{No se afirma:} óptimo global, ni precisión en el test privado.
+\end{itemize}
+\vspace{0.5em}
+\centering\small Repositorio: \texttt{github.com/Seloga26/ADA2026\_2} · etiqueta \texttt{entrega-final}
+\end{frame}
+
+\end{document}
