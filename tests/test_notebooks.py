@@ -63,3 +63,20 @@ def test_la_copia_ejecutada_de_la_evidencia_coincide_con_el_notebook_y_termino_b
     assert "generaciones nuevas: 0 (debe ser 0)" in texto
     assert "EVIDENCIA COMPLETA" in texto
     assert "AVISO" not in texto
+
+
+def test_la_copia_ejecutada_de_la_evaluacion_coincide_con_el_notebook_y_termino_bien():
+    with open("notebooks/evaluacion.ipynb", encoding="utf-8") as archivo:
+        original = json.load(archivo)["cells"]
+    with open("resultados/evaluacion/evaluacion_ejecutado_2026-12-06.ipynb", encoding="utf-8") as archivo:
+        ejecutada = json.load(archivo)["cells"]
+    # Mismo código, sin editar ninguna celda.
+    assert ["".join(c["source"]) for c in ejecutada] == ["".join(c["source"]) for c in original]
+    assert not [s for c in ejecutada for s in c.get("outputs", []) if s["output_type"] == "error"]
+    texto = "".join(_salidas(c) for c in ejecutada if c["cell_type"] == "code")
+    assert "100 instancias de prueba" in texto
+    for algoritmo in ("backtracking", "coordenadas", "reparto_uniforme", "ucb1"):
+        assert algoritmo in texto
+    # Cifras registradas en el informe (reproducibilidad entre sesiones).
+    assert texto.count("(16 de 100 instancias)") == 2
+    assert texto.count("(17 de 100 instancias)") == 2
