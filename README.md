@@ -97,7 +97,7 @@ tiempo y la traza en `resultados/controles/<caso>.json` y `<caso>_traza.csv`. Te
 |---|---|---|
 | Eliminación sucesiva, 32 768 configuraciones, n₀ = 1, n = 100 | `uv run python -m busqueda_prompt.experimentos.controles eliminacion` | 280 376 consultas |
 | Eliminación sucesiva con temperatura (0.0, 0.3, 0.7), 98 304 configuraciones | `uv run python -m busqueda_prompt.experimentos.controles eliminacion_temperatura` | 841 428 consultas |
-| Recocido simulado frente a coordenadas, partiendo de (A₁, B₁) | `uv run python -m busqueda_prompt.experimentos.controles recocido_contraejemplo` | Coordenadas se queda en 1 acierto; el recocido llega al óptimo, 2 |
+| Recocido simulado frente a coordenadas, partiendo de (A₁, B₁) | `uv run python -m busqueda_prompt.experimentos.controles recocido_contraejemplo` | Contraejemplo de la guía (sección 2.3) con q ∈ {2, 3, 5, 10, 20}: coordenadas se queda en 1 acierto; el recocido llega al óptimo, q |
 | UCB1 frente al reparto uniforme, 7 valores de B, 100 repeticiones | `uv run python -m busqueda_prompt.experimentos.controles ucb1` | Las tablas de `resultados/reparto/comparacion_*.csv` |
 | Todos los anteriores | `uv run python -m busqueda_prompt.experimentos.controles todos` | |
 

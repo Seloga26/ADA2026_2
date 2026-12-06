@@ -178,24 +178,23 @@ T(n)=k^L\bigl((c_5+g)n+c_1+c_4\bigr)+c_3L\,\tfrac{k(k^L-1)}{k-1}+(c_1+c_2)\tfrac
 \begin{columns}[T]
 \column{0.42\textwidth}
 \centering
-\begin{tabular}{c|ccc}
+\begin{tabular}{c|cc}
 \toprule
- & $B_0$ & $B_1$ & $B_2$ \\
+ & $B_1$ & $B_2$ \\
 \midrule
-$A_0$ & 0 & 0 & 0 \\
-$A_1$ & 0 & \textbf{1} & 0 \\
-$A_2$ & 0 & 0 & \textbf{2} \\
+$A_1$ & \textbf{1} & 0 \\
+$A_2$ & 0 & $\mathbf{q}$ \\
 \bottomrule
 \end{tabular}
 
 \vspace{0.4em}
-\small aciertos de 3 instancias todo-o-nada
+\small una instancia $\{a_1,b_1\}$ y $q$ instancias $\{a_2,b_2\}$ (guía, 2.3)
 \column{0.58\textwidth}
 \small
 \begin{itemize}
-  \item Desde $(A_1,B_1)$, coordenadas \textbf{se queda en 1}: sus 4 vecinos tienen 0.
-  \item El recocido acepta bajar con prob.\ $e^{\Delta/T}$: llega a 2 con prob.\
-  $\ge e^{-1/T}/16$ cada dos pasos; 99 de 100 semillas.
+  \item Desde $(A_1,B_1)$, coordenadas \textbf{se queda en 1}: sus 2 vecinos tienen 0; razón $1/q$.
+  \item El recocido acepta bajar con prob.\ $e^{\Delta/T}$: llega a $q$ con prob.\
+  $\ge e^{-1/T}/2$ cada dos pasos; 100 de 100 semillas con $q=2,3,5,10,20$.
   \item $T(n)=O(\mathcal{I}(L+k_{\max}+n))$, generaciones $n\cdot D$.
   \item Hajek (1988): converge con $T_i=c/\log(i+1)$, $c\ge d^*$; solo asintótica.
   \item Mismo $B$, 30 problemas difíciles: gana 9, empata 7, pierde 14.
@@ -254,7 +253,7 @@ $A_2$ & 0 & 0 & \textbf{2} \\
 Algoritmo & Variante & Control \\
 \midrule
 Eliminación sucesiva & Temperatura & $280\,376$ y $841\,428$ consultas \\
-Coordenadas & Recocido simulado & $(A_1,B_1)$: 1 frente a 2 \\
+Coordenadas & Recocido simulado & $(A_1,B_1)$: 1 frente a $q$ \\
 Reparto uniforme & UCB1 & 7 valores de $B$, 100 repeticiones \\
 \bottomrule
 \end{tabular}

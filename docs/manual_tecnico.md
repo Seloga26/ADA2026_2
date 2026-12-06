@@ -501,8 +501,8 @@ fecha exacta de la ejecución no quedó registrada.
 - **Eliminación sucesiva y recocido** se ejecutan solo con el modelo sintético: con caché,
   la eliminación sucesiva costaría 140 288 generaciones reales (unas 78 h de T4). No tienen
   `entrega.json`.
-- **Contraejemplo del recocido:** construcción del equipo que cumple la descripción de la
-  guía ("parte de (A1, B1) y se queda en 1"); el monitor no da sus valores (D31).
+- **Contraejemplo del recocido:** el de la guía (sección 2.3), con q ∈ {2, 3, 5, 10, 20}. En
+  el código la opción A1 es el índice 0 y A2 el 1 (igual en B) (D31).
 - **Temperatura en el sintético:** modelada como ruido (D30), no medida con el modelo real.
 - **Óptimos locales:** la búsqueda por coordenadas puede quedar en un óptimo local; con
   cuatro arranques solo se muestrea ese riesgo. Los de la primera campaña pararon por

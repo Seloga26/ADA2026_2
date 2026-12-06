@@ -147,7 +147,7 @@ Se tomaron sin posibilidad de nueva consulta a la docente.
 | **D28** | Emparejamiento de variantes: eliminación sucesiva + temperatura, coordenadas + recocido simulado, reparto uniforme + UCB1. El backtracking queda como referencia exacta. | Cada algoritmo recibe exactamente una variante; es el emparejamiento que suponen los controles de la guía (841 428 y el contraejemplo de búsqueda local). |
 | **D29** | Conteo de la guía: "consultas" son todas las evaluaciones (configuración, instancia) de cada ronda, sin descontar el caché (280 376 y 841 428). Se reportan aparte las generaciones nuevas de D11 (140 288 y 420 864). B limita las generaciones nuevas. | Reproduce exactamente las cifras de control sin mezclarlas con el contador de B. |
 | **D30** | Temperatura en el sintético: ruido que se suma por temperatura (0.0: 0; 0.3: 0,1; 0.7: 0,25). Con 0.0 el oráculo no cambia. | El sintético no tenía temperatura; 0.0 determinista, como el modelo real con temperatura 0.0 (D2). |
-| **D31** | Recocido simulado (`algoritmos/recocido.py`): mismo vecindario que coordenadas, Δ en aciertos, enfriamiento geométrico t0 = 2 y alfa = 0,99, devuelve la mejor vista. Se compara con coordenadas con el mismo B. El contraejemplo de (A₁, B₁) es construcción del equipo: el monitor no da los valores del suyo (2026-12-06). | La guía pide comparar la metaheurística con el algoritmo que la recibe e incluir ese contraejemplo; el monitor no comparte el óptimo para no sesgar los algoritmos. |
+| **D31** | Recocido simulado (`algoritmos/recocido.py`): mismo vecindario que coordenadas, Δ en aciertos, enfriamiento geométrico t0 = 2 y alfa = 0,99, devuelve la mejor vista. Se compara con coordenadas con el mismo B. El contraejemplo es el de la guía completa (sección 2.3): A = {A₁, A₂}, B = {B₁, B₂}, una instancia exige {a₁, b₁} y q exigen {a₂, b₂}; se corre con q ∈ {2, 3, 5, 10, 20} (2026-12-06; reemplaza la construcción propia anterior). | La guía pide comparar la metaheurística con el algoritmo que la recibe y correr ese contraejemplo para varios q. |
 
 ---
 
@@ -236,7 +236,7 @@ cuenta personal, sobre la carpeta de Drive `oraculo_ada` (caché, registros y sa
 | Notebook de uniforme y UCB1 ejecutado | `notebooks/busqueda_reparto.ipynb` |
 | Diapositivas de la sustentación | `informe/sustentacion.pdf` |
 | Evidencia ejecutada de la segunda campaña | `resultados/segunda_campana/busqueda_segunda_entrega_evidencia.ipynb` (2026-12-05): todo coincide con el repositorio, 0 generaciones nuevas; prueba en `tests/test_notebooks.py` |
-| Guía de la segunda entrega (G1): eliminación sucesiva con temperatura, recocido y casos de control (D27 a D31) | `resultados/controles/` (280 376, 841 428, contraejemplo 1 frente a 2, UCB1 coincide); `resultados/eliminacion/`, `resultados/recocido/`; informe: subsección del recocido, sección de la eliminación sucesiva y tabla de requisitos; README «Casos de control» |
+| Guía de la segunda entrega (G1): eliminación sucesiva con temperatura, recocido y casos de control (D27 a D31) | `resultados/controles/` (280 376, 841 428, contraejemplo 1 frente a q con q ∈ {2, 3, 5, 10, 20}, UCB1 coincide); `resultados/eliminacion/`, `resultados/recocido/`; informe: subsección del recocido, sección de la eliminación sucesiva y tabla de requisitos; README «Casos de control» |
 | Pruebas | 295 pasan con `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider` (en la máquina de Sebastián `uv run` falla) |
 
 ### Pendiente
