@@ -1,0 +1,40 @@
+{
+ "caso": "eliminacion_temperatura",
+ "configuraciones": 98304,
+ "temperaturas": [
+  0.0,
+  0.3,
+  0.7
+ ],
+ "n0": 1,
+ "n": 100,
+ "semilla": 1,
+ "parametros_sintetico": {
+  "reglas": 12,
+  "reglas_por_instancia": 3,
+  "densidad": 0.2,
+  "conflictos": 3
+ },
+ "ruido_por_temperatura": {
+  "0.0": 0.0,
+  "0.3": 0.1,
+  "0.7": 0.25
+ },
+ "consultas": 841428,
+ "esperado": 841428,
+ "coincide": true,
+ "consultas_formula": 841428,
+ "generaciones_nuevas": 420864,
+ "generaciones_formula": 420864,
+ "rondas": 16,
+ "ganadora": {
+  "r0": 7,
+  "r1": 4,
+  "r2": 6,
+  "r3": 7,
+  "r4": 6,
+  "temperatura": 0.0
+ },
+ "precision_ultima_ronda": 1.0,
+ "segundos": 15.919
+}

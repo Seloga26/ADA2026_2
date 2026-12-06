@@ -80,6 +80,25 @@ consultas: 160
 
 Son 8 configuraciones por 20 instancias, por lo que la fuerza bruta gasta 160 consultas.
 
+## Casos de control (guía de la segunda entrega, G1)
+
+Emparejamiento de variantes (D28): eliminación sucesiva + temperatura, búsqueda por
+coordenadas + recocido simulado, reparto uniforme + UCB1. El backtracking queda como
+referencia exacta. Cada comando usa semilla fija, no necesita GPU y guarda el resultado, el
+tiempo y la traza en `resultados/controles/<caso>.json` y `<caso>_traza.csv`. Termina con
+`COINCIDE` o `NO COINCIDE`.
+
+| Caso | Comando | Valor esperado |
+|---|---|---|
+| Eliminación sucesiva, 32 768 configuraciones, n₀ = 1, n = 100 | `uv run python -m busqueda_prompt.experimentos.controles eliminacion` | 280 376 consultas |
+| Eliminación sucesiva con temperatura (0.0, 0.3, 0.7), 98 304 configuraciones | `uv run python -m busqueda_prompt.experimentos.controles eliminacion_temperatura` | 841 428 consultas |
+| UCB1 frente al reparto uniforme, 7 valores de B, 100 repeticiones | `uv run python -m busqueda_prompt.experimentos.controles ucb1` | Las tablas de `resultados/reparto/comparacion_*.csv` |
+| Todos los anteriores | `uv run python -m busqueda_prompt.experimentos.controles todos` | |
+
+"Consultas" son todas las evaluaciones (configuración, instancia) de cada ronda, como las
+cuenta la guía; con caché, las generaciones nuevas son 140 288 y 420 864 (D29). Si `uv run`
+falla en Windows, use `.venv/Scripts/python.exe -m ...` con el mismo módulo.
+
 ## Reproducir los experimentos en local
 
 Todos usan el oráculo sintético o los aciertos reales guardados, con semillas fijas, y no
@@ -88,6 +107,7 @@ necesitan GPU.
 | Orden | Qué produce |
 |---|---|
 | `uv run python -m busqueda_prompt.experimentos.medir` | Generaciones y tiempo del exacto frente a n y a \|C\| (`resultados/exacto/`) |
+| `uv run python -m busqueda_prompt.experimentos.medir_eliminacion` | Consultas y tiempo de la eliminación sucesiva frente a n y a \|C\|, con y sin temperatura (`resultados/eliminacion/`) |
 | `uv run python -m busqueda_prompt.experimentos.medir_aproximados` | Generaciones y tiempo de coordenadas, uniforme y UCB1 frente a n (`resultados/coordenadas/`, `resultados/reparto/`) |
 | `uv run python -m busqueda_prompt.experimentos.alcance_optimo` | Cuántas veces coordenadas alcanza el óptimo plantado (`resultados/coordenadas/alcance_optimo.csv`) |
 | `uv run python -m busqueda_prompt.experimentos.comparar_reparto` | Uniforme frente a UCB1 con el mismo B y las entregas de los dos (`resultados/reparto/`) |

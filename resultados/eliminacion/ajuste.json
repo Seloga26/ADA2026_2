@@ -1,0 +1,46 @@
+{
+ "semillas": [
+  1,
+  2,
+  3
+ ],
+ "parametros": {
+  "reglas": 12,
+  "reglas_por_instancia": 3,
+  "densidad": 0.2,
+  "conflictos": 3
+ },
+ "ruido_por_temperatura": {
+  "0.0": 0.0,
+  "0.3": 0.1,
+  "0.7": 0.25
+ },
+ "consultas_iguales_a_la_formula": true,
+ "frente_a_n": {
+  "pendiente_consultas": 0.213,
+  "pendiente_segundos": 0.058
+ },
+ "frente_a_C": {
+  "pendiente_consultas": 1.076,
+  "pendiente_segundos": 0.959
+ },
+ "frente_a_C_con_temperatura": {
+  "pendiente_consultas": 1.046,
+  "pendiente_segundos": 1.025
+ },
+ "tiempo_frente_a_consultas_n": {
+  "a": 7.994e-07,
+  "b": 0.467239,
+  "r2": 0.9848
+ },
+ "tiempo_frente_a_consultas_C": {
+  "a": 2.4789e-06,
+  "b": -0.001868,
+  "r2": 0.9999
+ },
+ "tiempo_frente_a_consultas_C_temperatura": {
+  "a": 5.2081e-06,
+  "b": 0.000515,
+  "r2": 1.0
+ }
+}

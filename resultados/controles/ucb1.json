@@ -1,0 +1,54 @@
+{
+ "caso": "ucb1",
+ "brazos": 117,
+ "presupuestos": [
+  234,
+  585,
+  1170,
+  2340,
+  2925,
+  5850,
+  11700
+ ],
+ "repeticiones": 100,
+ "semillas_de_orden": [
+  0,
+  99
+ ],
+ "precision_media": {
+  "234": {
+   "reparto_uniforme": 12.53,
+   "ucb1": 12.52
+  },
+  "585": {
+   "reparto_uniforme": 14.11,
+   "ucb1": 13.68
+  },
+  "1170": {
+   "reparto_uniforme": 14.38,
+   "ucb1": 15.35
+  },
+  "2340": {
+   "reparto_uniforme": 16.05,
+   "ucb1": 16.63
+  },
+  "2925": {
+   "reparto_uniforme": 16.49,
+   "ucb1": 17.26
+  },
+  "5850": {
+   "reparto_uniforme": 17.98,
+   "ucb1": 18.86
+  },
+  "11700": {
+   "reparto_uniforme": 20.0,
+   "ucb1": 20.0
+  }
+ },
+ "coincide": true,
+ "comparado_con": [
+  "resultados\\reparto\\comparacion_reparto_uniforme.csv",
+  "resultados\\reparto\\comparacion_ucb1.csv"
+ ],
+ "segundos": 118.598
+}
