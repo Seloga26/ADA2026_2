@@ -406,7 +406,7 @@ fecha exacta de la ejecución no quedó registrada.
 ## 7. Validación
 
 - Las pruebas automáticas están en `tests/`. Con `uv run pytest` o
-  `.venv/Scripts/python.exe -m pytest` pasan **269 pruebas** (comprobado el 2026-12-05).
+  `.venv/Scripts/python.exe -m pytest` pasan **270 pruebas** (comprobado el 2026-12-05).
   En Windows puede fallar el directorio temporal de pytest con `PermissionError`; se
   resuelve con `--basetemp=<carpeta propia>`.
 - La validación con `oraculo.validar` (87 instancias) se usa **una sola vez por

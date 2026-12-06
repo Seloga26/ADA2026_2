@@ -230,13 +230,13 @@ cuenta personal, sobre la carpeta de Drive `oraculo_ada` (caché, registros y sa
 | Informe y manual cerrados tras la lectura completa | `informe/informe_entrega_final.pdf` (30 páginas), `docs/manual_tecnico.pdf`; T(n) deducido en 3.4 |
 | Notebook de uniforme y UCB1 ejecutado | `notebooks/busqueda_reparto.ipynb` |
 | Diapositivas de la sustentación | `informe/sustentacion.pdf` |
-| Pruebas | 269 pasan con `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider` (en la máquina de Sebastián `uv run` falla) |
+| Evidencia ejecutada de la segunda campaña | `resultados/segunda_campana/busqueda_segunda_entrega_evidencia.ipynb` (2026-12-05): todo coincide con el repositorio, 0 generaciones nuevas; prueba en `tests/test_notebooks.py` |
+| Pruebas | 270 pasan con `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider` (en la máquina de Sebastián `uv run` falla) |
 
 ### Pendiente
 
 | Tarea | Responsable | Fecha |
 |---|---|---|
-| Ejecutar en Colab la tarea `evidencia` y guardar la copia ejecutada en `resultados/segunda_campana/busqueda_segunda_entrega_evidencia.ipynb` | Sebastián | domingo 6 |
 | Guardar una copia ejecutada de `notebooks/evaluacion.ipynb` | Sebastián | domingo 6 |
 | Regenerar `informe/informe_entrega_final.pdf` y `docs/manual_tecnico.pdf` si cambia algo | Sebastián | domingo 6 |
 | Revisar el informe y los commits del 5 de diciembre | Dylber | domingo 6 |
