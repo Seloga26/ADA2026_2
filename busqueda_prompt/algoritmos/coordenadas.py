@@ -155,3 +155,36 @@ def resolver(oraculo, ranuras, opciones, instancias, semilla=1, presupuesto=None
     # Empaqueta el resultado en el tipo común: ganadora, su precisión, consultas gastadas y reparto por config.
     return ResultadoBusqueda(mejor_global[1], mejor_global[0], contado.consultas,
                              dict(contado.asignacion))  # dict(...) convierte el Counter en diccionario normal
+
+
+def voraz(oraculo, ranuras, opciones, instancias, semilla=1, presupuesto=None, temperatura=0.0,
+          historial=None):
+    """Una pasada voraz desde ninguna opción elegida (guía de la segunda entrega, teorema 2.3.1).
+
+    Recorre las ranuras en orden; en cada una elige la opción que más instancias resuelve junto
+    con las ya elegidas (en empate, la de menor índice) y no la vuelve a cambiar. Evalúa
+    configuraciones parciales, que solo tienen sentido con el oráculo sintético: el modelo real
+    necesita las cinco ranuras. Si cada instancia exige una sola regla y no hay conflictos, el
+    número de instancias resueltas es monótono y submodular, elegir una opción por ranura es un
+    matroide de partición, y el resultado vale al menos la mitad del óptimo (Fisher, Nemhauser y
+    Wolsey, 1978). Cuesta sum(k_i) evaluaciones de n instancias: O(L·k_max·n).
+    """
+    if len(ranuras) != len(opciones) or not ranuras or min(opciones) < 1:
+        raise ValueError("cada ranura necesita al menos una opción")
+    contado = OraculoContado(oraculo, presupuesto)
+    filas = historial if historial is not None else []
+    n = len(instancias)
+    parcial = {"temperatura": temperatura}
+    aciertos = 0
+    for ranura, k in zip(ranuras, opciones):
+        mejor = None
+        for opcion in range(k):
+            candidata = dict(parcial, **{ranura: opcion})
+            a = n - len(contado.evaluar(candidata, instancias, semilla).trazas)
+            filas.append({"ranura": ranura, "opcion": opcion, "config": clave_config(candidata),
+                          "aciertos": a})
+            if mejor is None or a > mejor[0]:
+                mejor = (a, opcion)
+        aciertos, parcial[ranura] = mejor
+    return ResultadoBusqueda(parcial, aciertos / n, contado.consultas, dict(contado.asignacion),
+                             {"evaluaciones": sum(opciones)})
