@@ -205,7 +205,7 @@ su interior y lanza `PresupuestoAgotado`.
 
 ## 8. Estado actual del repositorio
 
-Última actualización: sábado 2026-12-05.
+Última actualización: domingo 2026-12-06.
 Antes de seguir, ejecuta `git fetch origin`, `git log origin/main --oneline -5` y `git branch -r`:
 el otro integrante pudo haber subido trabajo.
 
@@ -236,7 +236,8 @@ cuenta personal, sobre la carpeta de Drive `oraculo_ada` (caché, registros y sa
 | Notebook de uniforme y UCB1 ejecutado | `notebooks/busqueda_reparto.ipynb` |
 | Diapositivas de la sustentación | `informe/sustentacion.pdf` |
 | Evidencia ejecutada de la segunda campaña | `resultados/segunda_campana/busqueda_segunda_entrega_evidencia.ipynb` (2026-12-05): todo coincide con el repositorio, 0 generaciones nuevas; prueba en `tests/test_notebooks.py` |
-| Pruebas | 270 pasan con `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider` (en la máquina de Sebastián `uv run` falla) |
+| Guía de la segunda entrega (G1): eliminación sucesiva con temperatura, recocido y casos de control (D27 a D31) | `resultados/controles/` (280 376, 841 428, contraejemplo 1 frente a 2, UCB1 coincide); `resultados/eliminacion/`, `resultados/recocido/`; informe: subsección del recocido, sección de la eliminación sucesiva y tabla de requisitos; README «Casos de control» |
+| Pruebas | 295 pasan con `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider` (en la máquina de Sebastián `uv run` falla) |
 
 ### Pendiente
 
@@ -244,7 +245,7 @@ cuenta personal, sobre la carpeta de Drive `oraculo_ada` (caché, registros y sa
 |---|---|---|
 | Guardar una copia ejecutada de `notebooks/evaluacion.ipynb` | Sebastián | domingo 6 |
 | Regenerar `informe/informe_entrega_final.pdf` y `docs/manual_tecnico.pdf` si cambia algo | Sebastián | domingo 6 |
-| Revisar el informe y los commits del 5 de diciembre | Dylber | domingo 6 |
+| Revisar el informe y los commits del 5 y el 6 de diciembre (eliminación sucesiva, recocido, controles) | Dylber | domingo 6 |
 | `git push` y etiqueta `entrega-final` | Sebastián (manual) | domingo 6 |
 | Sustentación: reducción y T(n) sin notas, simulacro cronometrado | Los dos | domingo 6 |
 
