@@ -225,6 +225,7 @@ cuenta personal, sobre la carpeta de Drive `oraculo_ada` (caché, registros y sa
 | Validación D21 de las cuatro entregas | `resultados/validacion/validaciones.json`: estilo 3 (backtracking y coordenadas) 18,4 %, 16 de 87; estilo 5 (uniforme y UCB1) 14,9 %, 13 de 87, validada el 2026-12-05; sección 6.6 |
 | Uniforme y UCB1 (B7), barrido de coordenadas (B6), manual (B13) | Integrados por Dylber (PR #20 a #22) y revisados por Sebastián el 2026-12-05; secciones 04 y 05 |
 | Línea cortada del registro de B | `escribir_registro` cierra la línea antes de agregar; prueba que lo reproduce; registro real intacto |
+| Notebook de evaluación desde un clon limpio | 2026-12-05, Colab: 4 entregas, sin errores; coincide con `matriz_por_instancia.csv` en 10 instancias de búsqueda |
 | Conclusiones del informe | `informe/secciones/09_conclusiones.tex` (sección 8 del PDF, 29 páginas) |
 | Pruebas | 265 pasan con `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider` (en la máquina de Sebastián `uv run` falla) |
 
@@ -232,7 +233,6 @@ cuenta personal, sobre la carpeta de Drive `oraculo_ada` (caché, registros y sa
 
 | Tarea | Responsable | Fecha |
 |---|---|---|
-| Prueba de `notebooks/evaluacion.ipynb` desde un clon limpio de `main`, con las cuatro entregas | Sebastián | sábado 5 |
 | Repasar el PDF completo y cerrar el informe | Sebastián; Dylber revisa | domingo 6 |
 | README, carpeta de entrega y etiqueta `entrega-final` | Sebastián | domingo 6 |
 | Sustentación: repasar juntos la reducción (D9) y simulacro cronometrado | Los dos | domingo 6 |
@@ -240,7 +240,7 @@ cuenta personal, sobre la carpeta de Drive `oraculo_ada` (caché, registros y sa
 ### Riesgos abiertos
 
 - Datos privados con familias fuera de IFEvalG: `oraculo.py` lanzaría `KeyError`. No se ha podido confirmar.
-- `notebooks/evaluacion.ipynb` clona `main`: todo debe estar en `main` antes de la prueba final.
+- `notebooks/evaluacion.ipynb` clona `main`: cualquier cambio posterior a la etiqueta `entrega-final` lo vería la docente.
 - Colab gratuito y Pay As You Go cortan sesiones inactivas: pestaña visible y equipo sin suspenderse.
 
 ## 9. Mantenimiento de esta guía
