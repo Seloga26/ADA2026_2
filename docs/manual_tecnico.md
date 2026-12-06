@@ -282,13 +282,18 @@ reinicia; después se ejecutan otra vez.
 |---|---|
 | `notebooks/medicion_velocidad.ipynb` | Mide cuánto tarda una generación del modelo real. |
 | `notebooks/busqueda.ipynb` | Búsqueda real por coordenadas, con registro, análisis de fallos y validación. |
-| `notebooks/busqueda_segunda_entrega.ipynb` | Segunda campaña: exacto sobre el subcatálogo, coordenadas con B₂, matriz por instancia y validación. |
+| `notebooks/busqueda_segunda_entrega.ipynb` | Segunda campaña: exacto sobre el subcatálogo, coordenadas con B₂, matriz por instancia, validación y evidencia. Copia ejecutada: `resultados/segunda_campana/busqueda_segunda_entrega_evidencia.ipynb`. |
+| `notebooks/busqueda_reparto.ipynb` | Uniforme frente a UCB1 sobre los aciertos reales guardados (sin GPU): parámetros, corrida de cada entrega, comparación con el mismo B y validación. Se guarda con sus salidas. |
 | `notebooks/evaluacion.ipynb` | Evalúa todas las entregas de `segunda-entrega/` sobre datos de prueba, sin editar celdas. |
 
 El notebook de la segunda campaña se maneja con la variable `TAREA`: `backtracking`,
-`coordenadas`, `matriz`, `matriz_subcatalogo` o `validar`. Usa la carpeta de Drive
-`oraculo_ada` (caché y registros de B). `validar` no hace nada mientras
-`CONFIRMO_VALIDAR = False` y reutiliza lo ya validado (D21).
+`coordenadas`, `matriz`, `matriz_subcatalogo`, `validar` o `evidencia`. Usa la carpeta de
+Drive `oraculo_ada` (caché y registros de B). `validar` no hace nada mientras
+`CONFIRMO_VALIDAR = False` y reutiliza lo ya validado (D21). `evidencia` repite desde el
+caché, sobre copias de los registros del repositorio, el exacto, los arranques 2 y 3, la
+matriz del subcatálogo y la validación, y comprueba con `assert` que todo coincide con
+`resultados/` y que no hubo generaciones nuevas (`comparar_historiales` compara los
+historiales paso a paso).
 
 Secciones de `notebooks/busqueda.ipynb` (los códigos se citan desde el informe):
 
