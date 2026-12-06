@@ -4,8 +4,11 @@
 
 El aproximado principal es la búsqueda por coordenadas (D3). Es la técnica que se
 ejecutó con el modelo real para buscar sobre el catálogo; sus resultados están en la
-sección~\ref{sec:experimentos}. El reparto uniforme y UCB1, que trabajan sobre una lista
-explícita de brazos, se analizan en la sección~\ref{sec:reparto}.
+sección~\ref{sec:experimentos}. Su variante es el recocido simulado
+(subsección~\ref{sec:recocido}), con el contraejemplo que pide la guía de la segunda entrega.
+El reparto uniforme y UCB1, que trabajan sobre una lista explícita de brazos, se analizan en
+la sección~\ref{sec:reparto}, y la eliminación sucesiva con temperatura, en la
+sección~\ref{sec:eliminacion}.
 
 \subsection{Descripción del algoritmo}
 
@@ -208,6 +211,165 @@ Tamaño del proyecto (5 ranuras de 8) & 92/100 & 99/100 & 100/100 \\
 
 Es una observación sobre este generador, no una garantía ni un resultado sobre el modelo
 real.
+
+\subsection{Variante metaheurística: recocido simulado}
+\label{sec:recocido}
+
+La guía de la segunda entrega pide tres variantes, una por algoritmo (D28). La búsqueda por
+coordenadas recibe la metaheurística, y se eligió el recocido simulado
+\cite{kirkpatrick1983} (D31; \ruta{busqueda_prompt/algoritmos/recocido.py}). Usa el mismo
+vecindario que coordenadas, cambiar una sola ranura, pero acepta a veces un vecino peor, que
+es justo lo que coordenadas no puede hacer para salir de una meseta.
+
+\paragraph{Entrada y tamaño.} La misma de coordenadas: el catálogo $(L,k_1,\dots,k_L)$, el lote
+$I$ con $n$ instancias, el presupuesto $B$, la semilla y además el número máximo de
+iteraciones $\mathcal{I}$, la temperatura inicial $t_0$ y el factor de enfriamiento
+$\alpha\in(0,1]$. La temperatura de recocido no es la de generación del modelo, que sigue en
+$0{,}0$.
+
+\begin{algorithm}[h]
+\caption{Recocido simulado sobre el catálogo}
+\label{alg:recocido}
+\begin{algorithmic}[1]
+\Require partida $c$ (o al azar), $\mathcal{I}$, $t_0$, $\alpha$, presupuesto $B$, semilla
+\State $a\gets$ aciertos de $c$ en $I$;\quad $(a^*,c^*)\gets(a,c)$
+\For{$i=1,\dots,\mathcal{I}$}
+  \State $T\gets t_0\,\alpha^{\,i-1}$
+  \State elegir al azar una ranura $j$ y una opción $o\neq c_j$;\quad $c'\gets c[j{:=}o]$
+  \State $a'\gets$ aciertos de $c'$;\quad $\Delta\gets a'-a$ \Comment{gratis si $c'$ ya se evaluó}
+  \If{$\Delta>0$ \textbf{o} $\textit{azar}()<e^{\Delta/T}$}
+    \State $c\gets c'$;\quad $a\gets a'$
+    \If{$a>a^*$} $(a^*,c^*)\gets(a,c)$ \EndIf
+  \EndIf
+\EndFor
+\State \Return $c^*$ \Comment{la mejor vista; también si se agota $B$}
+\end{algorithmic}
+\end{algorithm}
+
+$\Delta$ se mide en aciertos, no en precisión, para que la escala de $T$ no dependa de $n$.
+Con $t_0=2$ y $\alpha=0{,}99$, perder un acierto se acepta al principio con probabilidad
+$e^{-1/2}\approx0{,}61$, y perder diez, con $e^{-5}\approx0{,}007$.
+
+\paragraph{\texorpdfstring{Costo $T(n)$}{Costo T(n)}.} Sea $D$ el número de configuraciones
+\emph{distintas} evaluadas. Una iteración elige ranura y opción en $O(k_{\max})$, arma la
+candidata en $O(L)$ y la evalúa: si es nueva cuesta $n$ generaciones; si ya se evaluó, el
+caché la devuelve sin generaciones (D11), aunque el contador revisa sus $n$ ternas en $O(n)$.
+
+\begin{teorema}[Costo del recocido]\label{teo:costo-recocido}
+Con $\mathcal{I}$ iteraciones, las generaciones son $G=n\cdot D$ con
+$D\le\min(\mathcal{I}+1,\,|\conf|)$, y el tiempo es
+\[
+  T(n)\;=\;c_0+\mathcal{I}\,(c_1L+c_2k_{\max}+c_3n)+g\,n\,D
+  \;=\;O\bigl(\mathcal{I}\,(L+k_{\max}+n)\bigr),
+\]
+donde $g$ es el costo de una generación. Con presupuesto, además $D\le\lfloor B/n\rfloor+1$.
+\end{teorema}
+\begin{proof}
+La evaluación inicial y cada iteración evalúan una configuración, así que hay a lo sumo
+$\mathcal{I}+1$ evaluaciones, y no más de $|\conf|$ distintas. Solo las distintas generan,
+$n$ cada una. El resto del trabajo por iteración es la elección ($c_2k_{\max}$), la copia de
+la configuración ($c_1L$) y la revisión de las $n$ ternas en el contador ($c_3n$); la
+comparación y la aceptación son $O(1)$. El contador lanza \texttt{PresupuestoAgotado} antes de
+pasar de $B$, lo que acota $nD$ por $B$ más la evaluación en curso.
+\end{proof}
+
+Como en coordenadas, el costo no depende de $|\conf|$ sino del número de pasos. Con el
+modelo real domina $g\,n\,D$: cada generación tarda $1{,}99$ s.
+
+\paragraph{Contraejemplo: parte de $(A_1,B_1)$ y se queda en 1.} La guía pide incluir este
+caso si la metaheurística va sobre la búsqueda local, pero el monitor no comparte sus
+valores; el que sigue es una construcción del equipo que cumple esa descripción (D31).
+Dos ranuras, $A$ y $B$, con opciones $0$, $1$ y $2$, y tres instancias todo-o-nada. La
+opción $1$ de cada ranura satisface una regla ($a_1$, $b_1$) y la opción $2$ otra ($a_2$,
+$b_2$); la opción $0$ no satisface ninguna. Las instancias 1 y 2 exigen $\{a_2,b_2\}$ y la 3
+exige $\{a_1,b_1\}$. Los aciertos quedan así:
+\begin{center}
+\begin{tabular}{c|ccc}
+\toprule
+ & $B_0$ & $B_1$ & $B_2$ \\
+\midrule
+$A_0$ & 0 & 0 & 0 \\
+$A_1$ & 0 & \textbf{1} & 0 \\
+$A_2$ & 0 & 0 & \textbf{2} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{teorema}[Coordenadas se queda en 1; el recocido puede salir]\label{teo:contra-recocido}
+Partiendo de $(A_1,B_1)$, el algoritmo~\ref{alg:coordenadas} termina en $(A_1,B_1)$ con 1
+acierto, frente al óptimo $(A_2,B_2)$ con 2. El algoritmo~\ref{alg:recocido} con la misma
+partida llega a $(A_2,B_2)$ con probabilidad positiva, y en dos iteraciones consecutivas con
+temperatura $T$ lo logra con probabilidad al menos $e^{-1/T}/16$.
+\end{teorema}
+\begin{proof}
+Los cuatro vecinos de $(A_1,B_1)$ cambian una ranura y tienen 0 aciertos, así que ninguno
+mejora estrictamente: la primera pasada no cambia nada y coordenadas termina allí, tras
+$5$ evaluaciones ($15$ generaciones). El recocido llega en dos pasos: elige la ranura $A$
+(probabilidad $1/2$) y la opción $2$ entre $\{0,2\}$ ($1/2$), y acepta bajar a 0 aciertos
+($\Delta=-1$) con probabilidad $e^{-1/T}$; luego elige $B$ ($1/2$) y la opción $2$ ($1/2$), y
+acepta siempre porque $\Delta=+2$. El producto es $e^{-1/T}/16>0$.
+\end{proof}
+
+Con $t_0=2$, cada par de iteraciones lo consigue con probabilidad al menos
+$e^{-1/2}/16\approx0{,}038$ al principio. Con 50 iteraciones, el recocido llegó al óptimo en
+99 de 100 semillas, y con la semilla 1 del caso de control, en la iteración 10
+(\ruta{resultados/controles/recocido_contraejemplo.json}, con la traza de cada paso).
+
+\paragraph{Garantía citada.} Hajek~\cite{hajek1988} demostró que, con el enfriamiento
+logarítmico $T_i=c/\log(i+1)$, el recocido converge en probabilidad al conjunto de óptimos
+globales si y solo si $c$ es al menos la profundidad $d^*$ del óptimo local no global más
+profundo. En el contraejemplo, $d^*=1$ acierto: para salir de $(A_1,B_1)$ hay que bajar uno.
+Es una garantía asintótica: no dice cuántas iteraciones hacen falta, y el enfriamiento
+geométrico que se usa aquí no la cumple. No se demuestra ninguna razón de aproximación en
+tiempo finito; el recocido, como coordenadas, devuelve la mejor configuración encontrada.
+
+\paragraph{Comparación con coordenadas, mismo presupuesto.} Treinta problemas sintéticos del
+tamaño del proyecto (5 ranuras de 8, $n=100$) de dos familias. Coordenadas hace un arranque
+con $P=3$; el recocido recibe como $B$ las generaciones que gastó coordenadas en ese mismo
+problema (\ruta{busqueda_prompt/experimentos/comparar_recocido.py};
+\ruta{resultados/recocido/comparacion.csv}).
+\begin{center}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Familia & Precisión media & Llegan al óptimo & Recocido gana, & $B$ medio \\
+ & coord. / recocido & coord. / recocido & empata, pierde & \\
+\midrule
+Plantada & $0{,}983$ / $0{,}982$ & 28 / 28 & 1, 28, 1 & $4\,510$ \\
+Difícil & $0{,}717$ / $0{,}674$ & 14 / 8 & 9, 7, 14 & $7\,663$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+En la familia plantada el óptimo es 1 por construcción. En la difícil hay más reglas por instancia y más conflictos entre opciones, y su
+óptimo se calculó evaluando las $32\,768$ configuraciones. El recocido gana en 9 problemas,
+como en el contraejemplo, pero pierde en 14: con un presupuesto del tamaño de un arranque de
+coordenadas, las generaciones que gasta en vecinos peores le faltan para terminar de subir.
+La comparación no favorece en general al recocido con este $B$; lo que muestra es que sale de
+óptimos locales que detienen a coordenadas.
+
+\paragraph{Medición.} Con $\mathcal{I}=300$ iteraciones fijas y 5 semillas por punto, para
+cinco tamaños de $n$, de 10 a 100:
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.48\textwidth, xlabel={$n$}, ylabel={generaciones}, ymin=0,
+  legend pos=north west, legend style={font=\scriptsize}]
+\addplot+[mark=*] table[x=n, y=generaciones, col sep=comma]{../resultados/recocido/barrido_n.csv};
+\addplot+[mark=square*] table[x=n, y=cota, col sep=comma]{../resultados/recocido/barrido_n.csv};
+\legend{medido, cota $n(\mathcal{I}+1)$}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=0.48\textwidth, xlabel={$n$}, ylabel={segundos}, ymin=0,
+  scaled y ticks=false,
+  yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2}]
+\addplot+[mark=*] table[x=n, y=segundos, col sep=comma]{../resultados/recocido/barrido_n.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Las generaciones quedan bajo la cota $n(\mathcal{I}+1)$ porque las configuraciones repetidas
+salen del caché ($D$ entre 207 y 250 de 301 evaluaciones). El tiempo se ajusta a una recta en
+$n$ con $R^2=0{,}999$, como predice el teorema~\ref{teo:costo-recocido} con $\mathcal{I}$
+fijo.
 
 \subsection{Qué no se afirma}
 

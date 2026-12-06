@@ -1,0 +1,196 @@
+%% Responsable: Sebastián López
+\section{Eliminación sucesiva con la variante de temperatura}
+\label{sec:eliminacion}
+
+La guía de la segunda entrega exige la eliminación sucesiva (\emph{Successive Halving}) como
+uno de los tres algoritmos del grupo, y con ella se reabrió el descarte de la primera entrega
+(D4, D27). Recibe la variante de temperatura (D28). Está en
+\ruta{busqueda_prompt/algoritmos/eliminacion_sucesiva.py}; sus casos de control se ejecutan
+con el módulo \ruta{controles} de \ruta{busqueda_prompt/experimentos}, casos
+\texttt{eliminacion} y \texttt{eliminacion\_temperatura} (comandos en el README).
+
+\paragraph{Entrada y tamaño.} Una lista de $m=|\conf|$ configuraciones (el catálogo completo,
+$32\,768$; con temperatura, $98\,304$), el lote $I$ con $n$ instancias, el tamaño inicial de
+muestra $n_0$, la semilla y, si se quiere, el presupuesto $B$. El tamaño de la entrada es
+$\Theta(m\cdot L)$ si la lista se da explícita, o $O(\sum_ik_i)$ si se genera del catálogo,
+como en la parte 2 de la formalización (sección~\ref{sec:formalizacion}).
+
+\subsection{Descripción}
+
+\begin{algorithm}[h]
+\caption{Eliminación sucesiva}
+\label{alg:eliminacion}
+\begin{algorithmic}[1]
+\Require configuraciones $c_1,\dots,c_m$, lote $I$ con $n$ instancias, $n_0$, semilla
+\State $\sigma\gets$ orden al azar de $I$ \Comment{el mismo para todas las configuraciones}
+\State $S\gets\{1,\dots,m\}$;\quad $r\gets0$
+\While{$|S|>1$}
+  \State $k_r\gets\min(n_0\,2^r,\,n)$
+  \For{cada $j\in S$} \State $a_j\gets$ aciertos de $c_j$ en las primeras $k_r$ instancias de $\sigma$ \EndFor
+  \State $S\gets$ las $\lfloor |S|/2\rfloor$ de $S$ con más aciertos \Comment{desempate al azar con semilla}
+  \State $r\gets r+1$
+\EndWhile
+\State \Return la única $c_j$ con $j\in S$
+\end{algorithmic}
+\end{algorithm}
+
+La ganadora no se vuelve a evaluar: su precisión es la de su última ronda, sobre $n$
+instancias. Las instancias de una ronda son un prefijo de las de la siguiente, así que con el
+caché del oráculo cada ronda solo genera las que agrega.
+
+\paragraph{Variante de temperatura.} La temperatura se agrega como una decisión más con 3
+niveles ($0{,}0$, $0{,}3$ y $0{,}7$): la lista pasa a ser el producto del catálogo por las
+temperaturas, $m=3\cdot32\,768=98\,304$, y el algoritmo no cambia. En el modelo sintético la
+temperatura se modela como ruido que invierte respuestas, nulo en $0{,}0$, de $0{,}1$ en
+$0{,}3$ y de $0{,}25$ en $0{,}7$ (D30); con temperatura $0{,}0$ el oráculo es el de siempre.
+
+\subsection{\texorpdfstring{Costo $T(n)$: deducción}{Costo T(n): deducción}}
+
+\paragraph{Conteo de la guía (D29).} Una \emph{consulta} es una evaluación (configuración,
+instancia) en una ronda, aunque la misma pareja ya se haya evaluado en la anterior. Sea
+$m_r=\lfloor m/2^r\rfloor$ el número de supervivientes de la ronda $r$ y
+$R=\lfloor\log_2 m\rfloor$ el número de rondas (la última tiene $m_{R-1}\ge2$ y deja una). Las
+consultas son
+\[
+  Q\;=\;\sum_{r=0}^{R-1} m_r\,k_r,\qquad k_r=\min(n_0\,2^r,\,n).
+\]
+
+\begin{teorema}[Consultas de la eliminación sucesiva]\label{teo:consultas-es}
+Sea $n_0=1$, $s=\lfloor\log_2 n\rfloor+1$ la primera ronda con $2^s>n$, y sea $m=2^L$ o
+$m=3\cdot2^L$ con $s\le L$, de modo que cada ronda reduce las supervivientes exactamente a la
+mitad hasta la última, que tiene $m_{R-1}=2$ o $3$. Entonces
+\[
+  Q\;=\;s\,m\;+\;n\Bigl(\frac{2m}{2^s}-m_{R-1}\Bigr),
+\]
+y $m\log_2 n< Q< m(\log_2 n+3)$, es decir, $Q=\Theta(m\log n)$.
+\end{teorema}
+\begin{proof}
+En las rondas $r<s$ se cumple $2^r\le n$, así que $k_r=2^r$ y $m_rk_r=(m/2^r)\,2^r=m$: cada una
+cuesta $m$, y son $s$. En las rondas $r\ge s$ el tope está activo, $k_r=n$, y el costo es
+$n\sum_{r=s}^{R-1}m_r$. Esa suma es la de los supervivientes desde la ronda $s$, que se
+reducen exactamente a la mitad hasta $m_{R-1}$: es la suma geométrica
+$m_s+m_{s+1}+\dots+m_{R-1}=2m_s-m_{R-1}$, con $m_s=m/2^s$. Sumando, $Q=s\,m+n(2m/2^s-m_{R-1})$. Para la cota, $2^s>n$
+da $2nm/2^s<2m$, y $s\le\log_2 n+1$; entonces $Q<m(\log_2 n+1)+2m$. Por abajo,
+$Q\ge s\,m>m\log_2 n$.
+\end{proof}
+
+\paragraph{Casos de control.} Con $n=100$: $s=7$, porque $2^6=64\le100<128=2^7$, que es la
+ronda desde la que el consumo se topa en 100 instancias.
+\begin{itemize}
+  \item $m=32\,768=2^{15}$: $R=15$, $m_{14}=2$, y
+  $Q=7\cdot32\,768+100\,(512-2)=229\,376+51\,000=\mathbf{280\,376}$.
+  \item $m=98\,304=3\cdot2^{15}$ (temperatura): $R=16$, $m_{15}=3$, y
+  $Q=7\cdot98\,304+100\,(1\,536-3)=688\,128+153\,300=\mathbf{841\,428}$.
+\end{itemize}
+Las dos cifras salen también al ejecutar el algoritmo sobre el oráculo sintético, sumando la
+traza ronda por ronda, guardada en \ruta{resultados/controles/}, y coinciden con las de la
+guía.
+
+\paragraph{Generaciones nuevas (D11).} Con caché, la ronda $r$ solo genera
+$m_r(k_r-k_{r-1})$. Con las mismas hipótesis, la ronda 0 genera $m$, las rondas $1$ a $s-1$
+generan $m/2$ cada una y la ronda $s$ genera $(m/2^s)(n-2^{s-1})$; después ya no hay
+instancias nuevas. El total es
+\[
+  G\;=\;\frac{s\,m}{2}+\frac{m\,n}{2^s},
+\]
+que da $140\,288$ con $m=32\,768$ y $420\,864$ con $98\,304$, la mitad de las consultas
+aproximadamente. Es lo que costaría con el modelo real: $140\,288$ generaciones a $1{,}99$~s
+son unas 78 horas de GPU, por eso se ejecuta con el modelo sintético (D7), como el barrido del
+exacto.
+
+\paragraph{Tiempo.} Por ronda hay $m_r$ llamadas al oráculo, $m_rk_r$ consultas y un
+ordenamiento de los $m_r$ supervivientes:
+\[
+  T(n)\;=\;c_0+\sum_{r=0}^{R-1}\bigl(c_1m_r+(c_2+g)\,m_rk_r+c_3\,m_r\log m_r\bigr)
+  \;\le\;c_0+2c_1m+(c_2+g)\,Q+2c_3\,m\log m,
+\]
+porque $\sum_r m_r<2m$. Con el teorema~\ref{teo:consultas-es},
+$T(n)=O\bigl(m\,(\log n+\log m)\bigr)$, frente a $\Theta(m\cdot n)$ del exacto. Con el modelo
+real domina $g\,Q$ (o $g\,G$ con caché); en el sintético, una consulta cuesta lo mismo que la
+llamada y pesan también los términos en $m$.
+
+\subsection{Garantía citada}
+
+Karnin, Koren y Somekh~\cite{karnin2013} (teorema 4.1, sección 4) analizan la eliminación
+sucesiva con presupuesto fijo $T$: cada una de las $\lceil\log_2 m\rceil$ rondas recibe $T/\lceil\log_2 m\rceil$
+tiradas repartidas por igual entre las supervivientes, de modo que cada brazo recibe el doble
+de muestras en cada ronda, como aquí antes del tope. Si las recompensas están en $[0,1]$ y
+las muestras son independientes, identifica el mejor brazo con probabilidad al menos
+\[
+  1-3\log_2 m\cdot\exp\Bigl(-\frac{T}{8\,H_2\log_2 m}\Bigr),\qquad
+  H_2=\max_{i\ge2}\frac{i}{\Delta_i^2},
+\]
+con $\Delta_i=p_1-p_i$ y los brazos ordenados de mejor a peor.
+
+\paragraph{Qué hipótesis no se cumplen.} (1) Aquí las muestras no son independientes: todas
+las configuraciones usan las mismas instancias y cada ronda reutiliza las de la anterior. (2)
+Desde la ronda $s$ hay tope en $n$, así que esas rondas reciben menos de $T/\log_2 m$
+tiradas. Lo segundo juega a favor: desde la ronda $s=7$ cada superviviente se evalúa en las
+$100$ instancias, con el oráculo determinista la comparación es exacta sobre el lote, y la
+mejor del lote solo puede eliminarse en las 7 primeras rondas, con muestras de a lo sumo 64
+instancias. Por (1), la cota se cita como aproximación, igual que la de Auer para UCB1
+(sección~\ref{sec:reparto}). Con brechas como las reales ($p_1=0{,}20$ y $p_2=0{,}19$),
+$H_2\ge2/0{,}01^2=20\,000$ y, con $T=280\,376$ y $\log_2 m=15$, el exponente es
+$280\,376/(8\cdot20\,000\cdot15)\approx0{,}12$: la cota queda negativa y no dice nada. Con
+puntaje todo-o-nada y precisiones bajas, una muestra de 1 o 2 instancias casi siempre da 0
+aciertos (sección~\ref{sec:reparto}), y en las primeras rondas el desempate decide quién
+sigue.
+
+\subsection{Medición con el modelo sintético}
+
+Con $n_0=1$ y 3 semillas por punto
+(módulo \ruta{medir_eliminacion} de \ruta{busqueda_prompt/experimentos};
+\ruta{resultados/eliminacion/}): $n\in\{10,25,50,75,100\}$ con $m=32\,768$, y $n=100$ con
+$m\in\{32,243,1\,024,7\,776,32\,768\}$ (5 ranuras de 2, 3, 4, 6 y 8 opciones), sin
+temperatura y con ella ($m$ se triplica, hasta $98\,304$).
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.48\textwidth, xlabel={$n$}, ylabel={consultas}, ymin=0,
+  legend pos=south east, legend style={font=\scriptsize}, scaled y ticks=base 10:-3,
+  ytick scale label code/.code={$\times10^3$}]
+\addplot+[mark=*] table[x=n, y=consultas, col sep=comma]{../resultados/eliminacion/barrido_n.csv};
+\addplot+[mark=none, dashed, domain=10:100] {32768*ln(x)/ln(2)};
+\addplot+[mark=none, dotted, domain=10:100] {32768*(ln(x)/ln(2)+3)};
+\legend{medido, $m\log_2 n$, $m(\log_2 n+3)$}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{loglogaxis}[width=0.48\textwidth, xlabel={$m=|\conf|$}, ylabel={segundos},
+  legend pos=north west, legend style={font=\scriptsize}]
+\addplot+[mark=*] table[x=C, y=segundos, col sep=comma, discard if not={temperaturas}{1}]{../resultados/eliminacion/barrido_c.csv};
+\addplot+[mark=square*] table[x=C, y=segundos, col sep=comma, discard if not={temperaturas}{3}]{../resultados/eliminacion/barrido_c.csv};
+\legend{sin temperatura, con temperatura}
+\end{loglogaxis}
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+Ajuste & Sin temperatura & Con temperatura & Teoría \\
+\midrule
+Consultas medidas frente a la fórmula & iguales (10 puntos) & iguales (5) & iguales \\
+Pendiente log-log, consultas frente a $n$ & $0{,}21$ & --- & $\Theta(\log n)$ \\
+Pendiente log-log, consultas frente a $m$ & $1{,}08$ & $1{,}05$ & casi 1 \\
+Pendiente log-log, tiempo frente a $m$ & $0{,}96$ & $1{,}03$ & casi 1 \\
+$R^2$ de tiempo $=aQ+b$, barrido de $m$ & $0{,}9999$ & $1{,}0$ & lineal en $Q$ \\
+$R^2$ de tiempo $=aQ+b$, barrido de $n$ & $0{,}985$ ($b=0{,}47$ s) & --- & $b$: términos en $m$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Lectura.} Las consultas siguen la fórmula exacta en los 15 puntos. Frente a $n$
+crecen como $\log n$: de $172\,012$ con $n=10$ a $280\,376$ con $n=100$, porque antes del tope
+cada ronda cuesta $m$ y después el costo cae a la mitad en cada ronda. El tiempo frente a $n$
+es casi plano en el sintético porque, con $m$ fijo, pesan las $\sum_rm_r<2m$ llamadas y el
+ordenamiento, que no dependen de $n$; es la constante $b$ del ajuste. Frente a $m$ el tiempo
+es casi lineal, como predice $O(m(\log n+\log m))$. Con temperatura, en las 5 semillas
+probadas la ganadora quedó en temperatura $0{,}0$, la única sin ruido en el sintético; con el
+modelo real no se midió.
+
+\paragraph{Qué no se afirma.} La eliminación sucesiva no se ejecutó con el modelo real: con
+caché costaría $140\,288$ generaciones, diez veces $B_2$. No se afirma que con el modelo real
+elegiría la misma configuración que coordenadas ni que su cota garantice algo con las brechas
+reales.

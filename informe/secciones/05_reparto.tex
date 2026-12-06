@@ -183,25 +183,10 @@ una sola vez y después de congelarla (D21), dio 14{,}9\,\% sobre las $87$ insta
 GPU, muestra los brazos probados y las muestras de cada uno, y comprueba que coinciden con
 los \ruta{entrega.json} y con las tablas de esta sección.
 
-\subsection{Successive Halving}
+\subsection{Eliminación sucesiva}
 
-Se descartó y no se implementa (D4). La tabla compara su costo sobre $|\conf|=32\,768$ con
-el de otras estrategias, en generaciones.
-
-\begin{center}
-\begin{tabular}{lr}
-\toprule
-Estrategia & Generaciones \\
-\midrule
-Fuerza bruta con $n=100$ & $3\,276\,800$ \\
-Successive Halving según la fórmula, $n_0=2$ & $983\,040$ \\
-Successive Halving con tope $n=100$ & $495\,416$ \\
-Successive Halving con tope y caché & $247\,808$ \\
-Una pasada de coordenadas & $\le 4\,000$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-Incluso su variante más barata supera con holgura a $B=14\,400$. Además, una configuración
-al azar suele quedar por debajo del 5\,\% y el puntaje es todo-o-nada, así que con $n_0=2$
-casi todas marcarían 0\,\% y no se podrían separar.
+En la primera entrega se descartó (D4), con un conteo distinto ($n_0=2$, sin repetir
+consultas entre rondas). La guía de la segunda entrega la exige, así que se implementó con el
+conteo de la guía (D27, D29) y se analiza en la sección~\ref{sec:eliminacion}, con la variante
+de temperatura. La razón práctica del descarte sigue en pie para el modelo real: con caché
+costaría $140\,288$ generaciones, diez veces $B_2$, y por eso se mide con el modelo sintético.

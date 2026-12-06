@@ -10,6 +10,10 @@
 \usepackage{graphicx}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
+% Filtra las filas de una tabla por el valor de una columna (series con y sin temperatura).
+\pgfplotsset{discard if not/.style 2 args={x filter/.code={%
+  \edef\tempa{\thisrow{#1}}\edef\tempb{#2}%
+  \ifx\tempa\tempb\else\def\pgfmathresult{inf}\fi}}}
 \usepackage[hidelinks]{hyperref}
 \usepackage{array}
 % Rutas de archivos en monoespaciado que pueden partirse en / _ - . al final de una línea.
