@@ -4,7 +4,7 @@
 > sea óptima.
 
 Materia: Análisis y Diseño de Algoritmos, 2026-2. Grupo `ADAG1`. Integrantes: Sebastián
-López y Dylber Cabrera. Las decisiones citadas (D1 a D26) están en
+López y Dylber Cabrera. Las decisiones citadas (D1 a D31) están en
 `AGENTS.md`, sección 5. El análisis teórico (formalización, reducción, costo y cotas) está
 en el informe, `informe/main.tex`.
 
@@ -66,6 +66,8 @@ busqueda_prompt/
     fuerza_bruta.py   referencia exacta para espacios pequeños
     backtracking.py   exacto con cota D5 y cota estructural opcional
     coordenadas.py    búsqueda por coordenadas (aproximado)
+    recocido.py       recocido simulado, variante de coordenadas (D31)
+    eliminacion_sucesiva.py  eliminación sucesiva y espacio con temperatura (D27)
     reparto_uniforme.py  reparto uniforme de B entre K brazos
     ucb1.py           UCB1 sobre los mismos brazos
   experimentos/
@@ -74,10 +76,14 @@ busqueda_prompt/
     alcance_optimo.py     cuántas veces coordenadas llega al óptimo plantado
     comparar_reparto.py   uniforme frente a UCB1 con los aciertos guardados
     segunda_campana.py    subcatálogo, matriz, validaciones y escritura de entregas
+    controles.py          casos de control de la guía de la segunda entrega
+    medir_eliminacion.py  barridos de la eliminación sucesiva, con y sin temperatura
+    comparar_recocido.py  recocido frente a coordenadas, contraejemplo y barrido
 notebooks/            medicion_velocidad, busqueda, busqueda_segunda_entrega, evaluacion
 primera-entrega/      coordenadas/entrega.json
 segunda-entrega/      un entrega.json por algoritmo
-resultados/           busqueda/ (historiales y análisis), validacion/, velocidad.json
+resultados/           busqueda/ (historiales y análisis), validacion/, velocidad.json,
+                      controles/, eliminacion/, recocido/ (segunda entrega)
 tests/                pruebas automáticas
 informe/              fuente LaTeX del informe
 ```
@@ -134,7 +140,9 @@ Una instancia se cumple si la config cubre todas sus reglas. Admite conflictos e
 opciones y ruido determinista por (semilla, config, instancia). Sirve para pruebas y
 barridos de tiempo en local (D7). Los resultados de precisión salen del modelo real.
 `generar_con_solucion` planta una config que cumple todas las instancias, así que el
-óptimo se conoce sin recorrer el espacio.
+óptimo se conoce sin recorrer el espacio. `ruido_por_temperatura` (D30) suma ruido según
+la temperatura de la config (`RUIDO_TEMPERATURA`: 0.0 → 0; 0.3 → 0,1; 0.7 → 0,25); sin él,
+o con temperatura 0.0, el oráculo se comporta igual que antes.
 
 ### 3.4 Fuerza bruta (`algoritmos/fuerza_bruta.py`)
 
@@ -171,6 +179,9 @@ esos CSV, sin matplotlib. Pendientes obtenidas: fuerza bruta 1,00 en los dos eje
 1,03 frente a n y 0,52 frente a |C|.
 
 ### 3.6 Búsqueda por coordenadas (`algoritmos/coordenadas.py`)
+
+`inicio` ({ranura: opción}) fija el punto de partida del primer arranque; lo usa el
+contraejemplo del recocido. Sin él, el comportamiento es el de siempre.
 
 Cada arranque parte de una config al azar (generador con semilla `semilla_busqueda|a`,
 reproducible; las opciones excluidas nunca salen como punto de partida). En una pasada
@@ -249,6 +260,59 @@ uv run python -m busqueda_prompt.experimentos.alcance_optimo
 El primero usa `resultados/segunda_campana/matriz_por_instancia.csv` (117 × 100), escribe
 `resultados/reparto/` y **reescribe** los `entrega.json` de `reparto_uniforme` y `ucb1` (B =
 2 340, semilla 1; el resultado es determinista).
+
+### 3.8 Eliminación sucesiva (`algoritmos/eliminacion_sucesiva.py`)
+
+`resolver(oraculo, configs, instancias, n0=1, n_max=None, semilla=1, semilla_orden=0,
+presupuesto=None, ruta_registro=None, mostrar=None)`. Ronda r: las supervivientes se evalúan
+sobre las primeras `min(n0·2^r, n_max)` instancias de un orden al azar (`semilla_orden`), el
+mismo para todas, y pasan las `floor(m_r / 2)` con más aciertos (desempate al azar con
+`semilla_orden`). Termina cuando queda una.
+
+- `consultas` del resultado es el conteo de la guía (D29): todas las evaluaciones de cada
+  ronda. `estadisticas["generaciones_nuevas"]` es lo que cobra el contador de B (D11); con
+  caché es cerca de la mitad. `estadisticas["traza"]` tiene una fila por ronda.
+- `consultas_teoricas(m, n0, n_max)` y `generaciones_teoricas(...)` dan las cifras sin
+  ejecutar nada: 280 376 y 140 288 con m = 32 768; 841 428 y 420 864 con 98 304.
+- `espacio(ranuras, opciones, temperaturas)` arma la lista; con `TEMPERATURAS` pasa a 98 304
+  (variante de temperatura, D28).
+
+Pruebas: `tests/test_eliminacion_sucesiva.py`.
+
+### 3.9 Recocido simulado (`algoritmos/recocido.py`)
+
+`resolver(oraculo, ranuras, opciones, instancias, semilla=1, presupuesto=None,
+iteraciones=1000, t0=2.0, alfa=0.99, temperatura=0.0, semilla_busqueda=0, inicio=None,
+historial=None, mostrar=None, ruta_registro=None)`. Vecino: cambiar una ranura al azar. Acepta
+si mejora o, si empeora en Δ aciertos, con probabilidad e^(Δ/T), con T = t0·alfa^(i-1).
+Devuelve la mejor configuración vista; se detiene al cumplir las iteraciones o al agotarse B.
+Las configuraciones repetidas salen del caché sin generaciones nuevas. `historial` recibe una
+fila por iteración (`COLUMNAS`). Pruebas: `tests/test_recocido.py`.
+
+### 3.10 Casos de control (`experimentos/controles.py`)
+
+`python -m busqueda_prompt.experimentos.controles <caso>` con `eliminacion`,
+`eliminacion_temperatura`, `recocido_contraejemplo`, `ucb1` o `todos`. Devuelve 0 si todo
+coincide, 1 si alguno no y 2 si el caso no existe. Cada caso escribe en `resultados/controles/`:
+
+- `<caso>.json`: parámetros, semilla, resultado, valor esperado, `coincide` y `segundos`;
+- `<caso>_traza.csv`: una fila por ronda (eliminación sucesiva), por paso de cada algoritmo
+  (recocido) o por B y algoritmo (UCB1).
+
+El caso `ucb1` compara sus cifras con `resultados/reparto/comparacion_*.csv` y tarda unos
+2 minutos; los demás, segundos. Pruebas: `tests/test_controles.py`.
+
+Barridos y comparaciones, sin GPU:
+
+```
+uv run python -m busqueda_prompt.experimentos.medir_eliminacion
+uv run python -m busqueda_prompt.experimentos.comparar_recocido
+```
+
+El primero escribe `resultados/eliminacion/` (5 tamaños de n y 5 de |C|, con y sin
+temperatura, y `ajuste.json`); el segundo, `resultados/recocido/` (contraejemplo con 100
+semillas, comparación con coordenadas con el mismo B en 60 problemas y barrido de n). La
+familia difícil calcula el óptimo por fuerza bruta sobre las 32 768 y tarda unos minutos.
 
 ## 4. Historial de la búsqueda (CSV)
 
@@ -406,7 +470,7 @@ fecha exacta de la ejecución no quedó registrada.
 ## 7. Validación
 
 - Las pruebas automáticas están en `tests/`. Con `uv run pytest` o
-  `.venv/Scripts/python.exe -m pytest` pasan **270 pruebas** (comprobado el 2026-12-05).
+  `.venv/Scripts/python.exe -m pytest` pasan **295 pruebas** (comprobado el 2026-12-06).
   En Windows puede fallar el directorio temporal de pytest con `PermissionError`; se
   resuelve con `--basetemp=<carpeta propia>`.
 - La validación con `oraculo.validar` (87 instancias) se usa **una sola vez por
@@ -434,7 +498,12 @@ fecha exacta de la ejecución no quedó registrada.
 - **Exacto con el modelo real:** solo sobre un subcatálogo de 32 configuraciones (D24).
 - **Uniforme frente a UCB1** se compara repitiendo aciertos guardados de 117
   configuraciones (D25), no con generaciones nuevas.
-- **No desarrollado:** Successive Halving, descartado con justificación (D4).
+- **Eliminación sucesiva y recocido** se ejecutan solo con el modelo sintético: con caché,
+  la eliminación sucesiva costaría 140 288 generaciones reales (unas 78 h de T4). No tienen
+  `entrega.json`.
+- **Contraejemplo del recocido:** construcción del equipo que cumple la descripción de la
+  guía ("parte de (A1, B1) y se queda en 1"); el monitor no da sus valores (D31).
+- **Temperatura en el sintético:** modelada como ruido (D30), no medida con el modelo real.
 - **Óptimos locales:** la búsqueda por coordenadas puede quedar en un óptimo local; con
   cuatro arranques solo se muestrea ese riesgo. Los de la primera campaña pararon por
   convergencia (el 0 en su pasada 3 y el 1 en la 2); en la segunda, el 2 paró por el tope

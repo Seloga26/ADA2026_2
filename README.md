@@ -13,7 +13,7 @@ etiqueta `primera-entrega`.
 | Informe técnico (formalización, reducción, algoritmos, T(n), experimentos) | `informe/` (fuente LaTeX); PDF en `informe/informe_entrega_final.pdf` |
 | Manual técnico (entorno, arquitectura, uso, validación y límites) | [`docs/manual_tecnico.md`](docs/manual_tecnico.md); PDF en `docs/manual_tecnico.pdf` |
 | Diapositivas de la sustentación | `informe/sustentacion.pdf` (fuente `informe/sustentacion.tex`) |
-| Decisiones del proyecto (D1 a D26) | Anexo del informe y `AGENTS.md`, sección 5 |
+| Decisiones del proyecto (D1 a D31) | Anexo del informe y `AGENTS.md`, sección 5 |
 | Bitácora de las sesiones | `docs/bitacora/` |
 
 ## Entregas
@@ -32,6 +32,11 @@ encuentra y evalúa todas las de `segunda-entrega/`.
 Cada configuración se validó con `oraculo.validar` una sola vez, después de congelarla, y la
 validación no se usó para elegir (D21). El backtracking es exacto sobre un subcatálogo de 32
 configuraciones, no sobre las 32 768; ninguna cifra es un óptimo global.
+
+La eliminación sucesiva (con la variante de temperatura) y el recocido simulado, que pide
+la guía de la segunda entrega, se ejecutan con el oráculo sintético y no tienen
+`entrega.json`: con el modelo real la eliminación sucesiva costaría 140 288 generaciones.
+Sus resultados están en la sección «Casos de control» y en el informe.
 
 ## Notebooks
 
@@ -121,11 +126,11 @@ Las gráficas del informe las dibuja LaTeX (pgfplots) directamente desde esos CS
 | Ruta | Contenido |
 |---|---|
 | `busqueda_prompt/` | Contratos, oráculo contado (contador persistente de B), modelo sintético |
-| `busqueda_prompt/algoritmos/` | Fuerza bruta, backtracking, coordenadas, reparto uniforme y UCB1 |
-| `busqueda_prompt/experimentos/` | Barridos, comparación del reparto y piezas de la segunda campaña |
+| `busqueda_prompt/algoritmos/` | Fuerza bruta, backtracking, coordenadas, recocido simulado, reparto uniforme, UCB1 y eliminación sucesiva |
+| `busqueda_prompt/experimentos/` | Barridos, comparaciones, casos de control y piezas de la segunda campaña |
 | `primera-entrega/`, `segunda-entrega/` | Un `entrega.json` por algoritmo |
 | `notebooks/` | Ejecución en Colab y notebook del reparto |
-| `resultados/` | Historiales, registros de B, matrices, validaciones y barridos |
+| `resultados/` | Historiales, registros de B, matrices, validaciones, barridos y casos de control (`controles/`) |
 | `tests/` | Pruebas automáticas |
 | `informe/` | Fuente LaTeX del informe |
 | `docs/` | Manual técnico, plan, reparto y bitácora |
