@@ -21,7 +21,9 @@ def test_la_evidencia_del_repositorio_coincide_con_la_guia():
         assert datos["coincide"] and datos["consultas"] == esperado == datos["consultas_formula"]
     with open("resultados/controles/recocido_contraejemplo.json", encoding="utf-8") as f:
         datos = json.load(f)
-    assert datos["coincide"] and (datos["aciertos_coordenadas"], datos["aciertos_recocido"]) == (1, 2)
+    assert datos["coincide"] and len(datos["resultados"]) >= 5
+    assert all((r["aciertos_coordenadas"], r["aciertos_recocido"]) == (1, r["q"])
+               for r in datos["resultados"])
     with open("resultados/controles/ucb1.json", encoding="utf-8") as f:
         datos = json.load(f)
     assert datos["coincide"] and datos["repeticiones"] >= 100 and len(datos["presupuestos"]) >= 2

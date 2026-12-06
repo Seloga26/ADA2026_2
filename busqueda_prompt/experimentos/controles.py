@@ -117,30 +117,37 @@ def control_ucb1():
 def control_recocido_contraejemplo():
     from busqueda_prompt.experimentos import comparar_recocido as cr
 
-    historial_co, historial_re = [], []
-    print("recocido_contraejemplo: ranuras A y B con opciones 0, 1 y 2; 3 instancias; "
-          "partida (A1, B1); semilla 1")
+    print("recocido_contraejemplo: guía, sección 2.3. A = {A1, A2}, B = {B1, B2}; una instancia "
+          "exige {a1, b1} y q exigen {a2, b2}; partida (A1, B1); semilla 1")
+    resultados, traza = [], []
     t0 = time.perf_counter()
-    co, re, a_co, a_re = cr.correr_contraejemplo(SEMILLA, historial_co, historial_re)
+    for q in cr.VALORES_Q:
+        historial_co, historial_re = [], []
+        co, re, a_co, a_re = cr.correr_contraejemplo(SEMILLA, historial_co, historial_re, q=q)
+        print(f"q={q}: coordenadas {a_co} ({co.consultas} generaciones), recocido {a_re} "
+              f"(óptimo {q})")
+        for f in historial_re:
+            if f["decision"] != "descarta":
+                print(f"  recocido it {f['iteracion']:3d} {f['config']} aciertos {f['aciertos']} "
+                      f"T {f['temperatura_recocido']} p {f['probabilidad']} {f['decision']}")
+        resultados.append({"q": q, "aciertos_coordenadas": a_co, "ganadora_coordenadas": co.ganadora,
+                           "generaciones_coordenadas": co.consultas, "aciertos_recocido": a_re,
+                           "ganadora_recocido": re.ganadora, "generaciones_recocido": re.consultas,
+                           "coincide": a_co == 1 and a_re == q})
+        traza += ([{"q": q, "algoritmo": "coordenadas", **f} for f in historial_co]
+                  + [{"q": q, "algoritmo": "recocido", **f} for f in historial_re])
     segundos = time.perf_counter() - t0
-    for f in historial_co:
-        print("coordenadas", f["config"], f["precision"], f["decision"])
-    for f in historial_re:
-        if f["decision"] != "descarta":
-            print(f"recocido it {f['iteracion']:3d} {f['config']} aciertos {f['aciertos']} "
-                  f"T {f['temperatura_recocido']} p {f['probabilidad']} {f['decision']}")
     datos = {
-        "caso": "recocido_contraejemplo", "inicio": {"A": 1, "B": 1}, "instancias": 3,
-        "semilla": SEMILLA, "iteraciones": cr.ITERACIONES_CONTRAEJEMPLO, "t0": cr.T0,
-        "alfa": cr.ALFA, "aciertos_coordenadas": a_co, "ganadora_coordenadas": co.ganadora,
-        "generaciones_coordenadas": co.consultas, "aciertos_recocido": a_re,
-        "ganadora_recocido": re.ganadora, "generaciones_recocido": re.consultas,
-        "esperado": {"coordenadas": 1, "recocido": 2},
-        "coincide": a_co == 1 and a_re == 2, "segundos": round(segundos, 4),
+        "caso": "recocido_contraejemplo", "fuente": "guía de la segunda entrega, sección 2.3",
+        "inicio": "(A1, B1); en el código, opción 0 = A1 y opción 1 = A2",
+        "valores_q": list(cr.VALORES_Q), "semilla": SEMILLA,
+        "iteraciones": cr.ITERACIONES_CONTRAEJEMPLO, "t0": cr.T0, "alfa": cr.ALFA,
+        "resultados": resultados,
+        "esperado": {"coordenadas": 1, "recocido": "q"},
+        "coincide": all(r["coincide"] for r in resultados), "segundos": round(segundos, 4),
     }
-    traza = ([{"algoritmo": "coordenadas", **f} for f in historial_co]
-             + [{"algoritmo": "recocido", **f} for f in historial_re])
-    columnas = sorted({c for f in traza for c in f}, key=lambda c: (c != "algoritmo", c))
+    columnas = sorted({c for f in traza for c in f},
+                      key=lambda c: (c != "q", c != "algoritmo", c))
     _guardar("recocido_contraejemplo", datos, [{c: f.get(c, "") for c in columnas} for f in traza])
     return datos
 
@@ -164,7 +171,7 @@ def main(argv=None):
     for caso in casos:
         datos = CASOS[caso]()
         estado = "COINCIDE" if datos["coincide"] else "NO COINCIDE"
-        extra = f" ({datos['consultas']} de {datos['esperado']})" if "esperado" in datos else ""
+        extra = f" ({datos['consultas']} de {datos['esperado']})" if "consultas" in datos else ""
         print(f"{caso}: {estado}{extra}, {datos['segundos']} s\n")
         if not datos["coincide"]:
             fallidos.append(caso)

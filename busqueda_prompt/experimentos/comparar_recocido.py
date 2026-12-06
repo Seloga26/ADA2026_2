@@ -3,8 +3,9 @@
 Uso: `uv run python -m busqueda_prompt.experimentos.comparar_recocido`
 
 Escribe en `resultados/recocido/`:
-- `contraejemplo.csv`: el caso que parte de (A1, B1). Coordenadas se queda en 1 acierto;
-  el recocido, con 100 semillas, cuántas veces llega al óptimo (2 aciertos).
+- `contraejemplo.csv`: el contraejemplo de la guía (sección 2.3) desde (A1, B1), para q en
+  VALORES_Q. Coordenadas se queda en 1 acierto; el recocido, con 100 semillas, cuántas veces
+  llega al óptimo (q aciertos).
 - `comparacion.csv`: problemas sintéticos del tamaño del proyecto (5 ranuras de 8, n = 100)
   de dos familias, 30 de cada una: `plantado` (una solución de precisión 1 por construcción,
   fácil) y `dificil` (más reglas por instancia y más conflictos, con el óptimo calculado por
@@ -32,27 +33,30 @@ PROBLEMAS = range(1, 31)
 DIFICIL = {"reglas": 20, "reglas_por_instancia": 4, "densidad": 0.15, "conflictos": 10}
 SEMILLAS_CONTRAEJEMPLO = range(100)
 ITERACIONES_CONTRAEJEMPLO = 50
+VALORES_Q = (2, 3, 5, 10, 20)
 
 
-def contraejemplo():
-    """Dos ranuras, A y B, con opciones 0, 1 y 2, y tres instancias todo-o-nada.
+def contraejemplo(q=2):
+    """Contraejemplo de la guía de la segunda entrega (sección 2.3), en el modelo de reglas.
 
-    La opción 1 de cada ranura satisface una regla (a1, b1) y la opción 2 otra (a2, b2); la
-    opción 0 no satisface nada. Las instancias 0 y 1 exigen {a2, b2} y la 2 exige {a1, b1}.
-    Así (A1, B1) cumple 1 instancia, (A2, B2) cumple 2 y las otras siete, ninguna. Es una
-    construcción del equipo a partir del resumen de la guía, que no da los valores.
+    Dos categorías: A con opciones A1 y A2, y B con opciones B1 y B2; cada opción satisface
+    una regla propia (a1, a2, b1, b2). Una instancia exige {a1, b1} y otras q exigen {a2, b2}.
+    Desde (A1, B1) la búsqueda local se queda en 1 y el óptimo (A2, B2) vale q.
+    En el código la opción A1 es el índice 0 y A2 el índice 1 (igual en B).
     Devuelve (ranuras, opciones, oráculo, instancias, inicio).
     """
-    reglas = {("A", 1): frozenset({"a1"}), ("A", 2): frozenset({"a2"}),
-              ("B", 1): frozenset({"b1"}), ("B", 2): frozenset({"b2"})}
-    instancias = [{"id": 0, "reglas": frozenset({"a2", "b2"})},
-                  {"id": 1, "reglas": frozenset({"a2", "b2"})},
-                  {"id": 2, "reglas": frozenset({"a1", "b1"})}]
-    return ("A", "B"), (3, 3), OraculoSintetico(reglas), instancias, {"A": 1, "B": 1}
+    if q < 2:
+        raise ValueError("q debe ser al menos 2 para que (A1, B1) no sea el óptimo")
+    reglas = {("A", 0): frozenset({"a1"}), ("A", 1): frozenset({"a2"}),
+              ("B", 0): frozenset({"b1"}), ("B", 1): frozenset({"b2"})}
+    instancias = ([{"id": 0, "reglas": frozenset({"a1", "b1"})}]
+                  + [{"id": i, "reglas": frozenset({"a2", "b2"})} for i in range(1, q + 1)])
+    return ("A", "B"), (2, 2), OraculoSintetico(reglas), instancias, {"A": 0, "B": 0}
 
 
-def correr_contraejemplo(semilla_busqueda=1, historial_co=None, historial_re=None):
-    ranuras, opciones, oraculo, instancias, inicio = contraejemplo()
+def correr_contraejemplo(semilla_busqueda=1, historial_co=None, historial_re=None, q=2):
+    """Corre coordenadas y el recocido desde (A1, B1). Devuelve (co, re, aciertos_co, aciertos_re)."""
+    ranuras, opciones, oraculo, instancias, inicio = contraejemplo(q)
     co = coordenadas.resolver(oraculo, ranuras, opciones, instancias, inicio=inicio,
                               max_pasadas=MAX_PASADAS, historial=historial_co)
     re = recocido.resolver(oraculo, ranuras, opciones, instancias, inicio=inicio,
@@ -106,14 +110,19 @@ def _punto(n):
 
 def main():
     os.makedirs(SALIDA, exist_ok=True)
-    co, _, a_co, a_re = correr_contraejemplo()
-    llegan = sum(correr_contraejemplo(s)[3] == 2 for s in SEMILLAS_CONTRAEJEMPLO)
-    _escribir(os.path.join(SALIDA, "contraejemplo.csv"), [{
-        "inicio": "(A1, B1)", "aciertos_coordenadas": a_co, "generaciones_coordenadas": co.consultas,
-        "aciertos_recocido_semilla_1": a_re, "optimo": 2, "iteraciones": ITERACIONES_CONTRAEJEMPLO,
-        "semillas": len(SEMILLAS_CONTRAEJEMPLO), "semillas_que_llegan_al_optimo": llegan}])
-    print(f"contraejemplo: coordenadas {a_co}, recocido (semilla 1) {a_re}, "
-          f"llegan al óptimo {llegan} de {len(SEMILLAS_CONTRAEJEMPLO)}")
+    filas_q = []
+    for q in VALORES_Q:
+        co, _, a_co, a_re = correr_contraejemplo(q=q)
+        llegan = sum(correr_contraejemplo(s, q=q)[3] == q for s in SEMILLAS_CONTRAEJEMPLO)
+        filas_q.append({"q": q, "inicio": "(A1, B1)", "aciertos_coordenadas": a_co,
+                        "generaciones_coordenadas": co.consultas,
+                        "aciertos_recocido_semilla_1": a_re, "optimo": q,
+                        "iteraciones": ITERACIONES_CONTRAEJEMPLO,
+                        "semillas": len(SEMILLAS_CONTRAEJEMPLO),
+                        "semillas_que_llegan_al_optimo": llegan})
+        print(f"contraejemplo q={q}: coordenadas {a_co}, recocido (semilla 1) {a_re}, "
+              f"llegan al óptimo {llegan} de {len(SEMILLAS_CONTRAEJEMPLO)}")
+    _escribir(os.path.join(SALIDA, "contraejemplo.csv"), filas_q)
 
     filas = comparar()
     _escribir(os.path.join(SALIDA, "comparacion.csv"), filas)

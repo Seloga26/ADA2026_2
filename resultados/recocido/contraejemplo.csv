@@ -1,2 +1,6 @@
-inicio,aciertos_coordenadas,generaciones_coordenadas,aciertos_recocido_semilla_1,optimo,iteraciones,semillas,semillas_que_llegan_al_optimo
-"(A1, B1)",1,15,2,2,50,100,99
+q,inicio,aciertos_coordenadas,generaciones_coordenadas,aciertos_recocido_semilla_1,optimo,iteraciones,semillas,semillas_que_llegan_al_optimo
+2,"(A1, B1)",1,9,2,2,50,100,100
+3,"(A1, B1)",1,12,3,3,50,100,100
+5,"(A1, B1)",1,18,5,5,50,100,100
+10,"(A1, B1)",1,33,10,10,50,100,100
+20,"(A1, B1)",1,63,20,20,50,100,100

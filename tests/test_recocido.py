@@ -9,29 +9,34 @@ OPCIONES = (8,) * 5
 PARAMETROS = {"reglas": 12, "reglas_por_instancia": 3, "densidad": 0.2, "conflictos": 3}
 
 
-def test_contraejemplo_coordenadas_se_queda_en_1():
-    ranuras, opciones, oraculo, instancias, inicio = cr.contraejemplo()
+@pytest.mark.parametrize("q", [2, 3, 5, 10, 20])
+def test_contraejemplo_coordenadas_se_queda_en_1(q):
+    ranuras, opciones, oraculo, instancias, inicio = cr.contraejemplo(q)
     r = coordenadas.resolver(oraculo, ranuras, opciones, instancias, inicio=inicio, max_pasadas=3)
-    assert r.ganadora == {"A": 1, "B": 1, "temperatura": 0.0}
-    assert round(r.precision * 3) == 1
-    # Óptimo local por ranura: los cuatro vecinos de (A1, B1) tienen 0 aciertos.
-    assert r.consultas == 5 * 3
+    assert r.ganadora == {"A": 0, "B": 0, "temperatura": 0.0}  # (A1, B1)
+    assert round(r.precision * (q + 1)) == 1
+    # Óptimo local por ranura: una pasada evalúa (A1, B1) y sus dos vecinos, que valen 0.
+    assert r.consultas == 3 * (q + 1)
 
 
-def test_contraejemplo_el_recocido_llega_al_optimo():
-    _, _, a_co, a_re = cr.correr_contraejemplo(1)
-    assert (a_co, a_re) == (1, 2)
-    llegan = sum(cr.correr_contraejemplo(s)[3] == 2 for s in range(100))
+@pytest.mark.parametrize("q", [2, 5, 20])
+def test_contraejemplo_el_recocido_llega_al_optimo(q):
+    _, _, a_co, a_re = cr.correr_contraejemplo(1, q=q)
+    assert (a_co, a_re) == (1, q)
+    llegan = sum(cr.correr_contraejemplo(s, q=q)[3] == q for s in range(100))
     assert llegan >= 95
 
 
-def test_el_optimo_del_contraejemplo_es_2_y_esta_a_dos_cambios():
-    ranuras, opciones, oraculo, instancias, _ = cr.contraejemplo()
-    aciertos = {(a, b): round(3 * oraculo.evaluar({"A": a, "B": b, "temperatura": 0.0},
-                                                  instancias).precision)
-                for a in range(3) for b in range(3)}
-    assert aciertos[(2, 2)] == 2 and aciertos[(1, 1)] == 1
-    assert sum(aciertos.values()) == 3
+@pytest.mark.parametrize("q", [2, 7])
+def test_el_contraejemplo_es_el_de_la_guia(q):
+    ranuras, opciones, oraculo, instancias, inicio = cr.contraejemplo(q)
+    assert opciones == (2, 2) and len(instancias) == q + 1
+    aciertos = {(a, b): round((q + 1) * oraculo.evaluar({"A": a, "B": b, "temperatura": 0.0},
+                                                        instancias).precision)
+                for a in range(2) for b in range(2)}
+    assert aciertos == {(0, 0): 1, (1, 1): q, (0, 1): 0, (1, 0): 0}
+    with pytest.raises(ValueError):
+        cr.contraejemplo(1)
 
 
 def test_misma_semilla_mismo_resultado_y_mejor_vista():
@@ -82,4 +87,4 @@ def test_entradas_invalidas():
 def test_inicio_fijo_en_coordenadas_valida_las_opciones():
     ranuras, opciones, oraculo, instancias, _ = cr.contraejemplo()
     with pytest.raises(ValueError):
-        coordenadas.resolver(oraculo, ranuras, opciones, instancias, inicio={"A": 5, "B": 1})
+        coordenadas.resolver(oraculo, ranuras, opciones, instancias, inicio={"A": 5, "B": 0})
