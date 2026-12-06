@@ -13,11 +13,19 @@ class OraculoSintetico:
     `conflictos` lista (opción_a, opción_b, reglas): si la config elige ambas
     opciones, esas reglas dejan de contar. Con `ruido`, el resultado se invierte
     con esa probabilidad, de forma determinista por (semilla, config, instancia).
+
+    `ruido_por_temperatura` modela la variante de temperatura (D30): mapea cada temperatura
+    a un ruido que se suma a `ruido` cuando la config la elige. Sin él, o con temperatura
+    0.0 y valor 0, el oráculo se comporta igual que antes.
     """
 
-    def __init__(self, reglas_por_opcion, conflictos=(), ruido=0.0, semilla_ruido=0):
+    def __init__(self, reglas_por_opcion, conflictos=(), ruido=0.0, semilla_ruido=0,
+                 ruido_por_temperatura=None):
         if not 0.0 <= ruido <= 1.0:
             raise ValueError("el ruido debe estar entre 0 y 1")
+        self.ruido_por_temperatura = dict(ruido_por_temperatura or {})
+        if any(not 0.0 <= v <= 1.0 for v in self.ruido_por_temperatura.values()):
+            raise ValueError("el ruido de cada temperatura debe estar entre 0 y 1")
         self.reglas_por_opcion = reglas_por_opcion
         self.conflictos = tuple(conflictos)
         self.ruido = ruido
@@ -34,11 +42,12 @@ class OraculoSintetico:
         return cubiertas
 
     def _invierte(self, config, instancia_id, semilla):
-        if self.ruido == 0.0:
+        ruido = min(1.0, self.ruido + self.ruido_por_temperatura.get(config.get("temperatura", 0.0), 0.0))
+        if ruido == 0.0:
             return False
         texto = f"{self.semilla_ruido}|{semilla}|{clave_config(config)}|{instancia_id}"
         huella = hashlib.sha256(texto.encode()).digest()
-        return int.from_bytes(huella[:8], "big") / 2**64 < self.ruido
+        return int.from_bytes(huella[:8], "big") / 2**64 < ruido
 
     def evaluar(self, config, instancias, semilla=1) -> Resultado:
         cubiertas = self._cubiertas(config)
@@ -85,8 +94,13 @@ def cota_estructural(oraculo, ranuras, opciones, instancias):
     return cota
 
 
+# Ruido de la variante de temperatura en el sintético (D30): 0.0 es determinista, como en
+# el modelo real con temperatura 0.0; 0.3 y 0.7 invierten cada vez más respuestas.
+RUIDO_TEMPERATURA = {0.0: 0.0, 0.3: 0.1, 0.7: 0.25}
+
+
 def generar(opciones, n, reglas, semilla, reglas_por_instancia=2, densidad=0.3,
-            conflictos=0, ruido=0.0):
+            conflictos=0, ruido=0.0, ruido_por_temperatura=None):
     """Crea (ranuras, oráculo, instancias) reproducibles para una semilla."""
     if n <= 0 or reglas <= 0 or not opciones or min(opciones) <= 0:
         raise ValueError("opciones, n y reglas deben ser positivos")
@@ -109,7 +123,8 @@ def generar(opciones, n, reglas, semilla, reglas_por_instancia=2, densidad=0.3,
     instancias = [
         {"id": i, "reglas": frozenset(rng.sample(universo, tamano))} for i in range(n)
     ]
-    oraculo = OraculoSintetico(reglas_por_opcion, lista_conflictos, ruido, semilla)
+    oraculo = OraculoSintetico(reglas_por_opcion, lista_conflictos, ruido, semilla,
+                               ruido_por_temperatura)
     return ranuras, oraculo, instancias
 
 
