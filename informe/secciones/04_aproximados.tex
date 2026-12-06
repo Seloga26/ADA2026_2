@@ -48,7 +48,7 @@ algoritmo devuelve la mejor configuración vista hasta ahí, que es la actual po
 lema~\ref{lem:monotonia}. Varios arranques repiten el algoritmo desde puntos de partida
 distintos y se devuelve la mejor de las configuraciones finales. Entre un arranque y otro
 pueden cambiar $\pi$ y los $O_i$; en ese caso los arranques no son independientes, como
-ocurrió en este proyecto (sección~\ref{sec:experimentos}).
+ocurrió en la primera campaña; los de la segunda sí lo son (sección~\ref{sec:experimentos}).
 
 \subsection{Propiedades}
 
@@ -212,8 +212,9 @@ real.
 \subsection{Qué no se afirma}
 
 \begin{itemize}
-  \item No se afirma que la configuración encontrada sea un óptimo global ni del
-  subcatálogo. Es la mejor encontrada.
+  \item No se afirma que la configuración encontrada sea un óptimo global. Es la mejor
+  encontrada; que sea el óptimo único del subcatálogo de 32 lo demostró el exacto
+  (sección~\ref{sec:exacto}), no la búsqueda por coordenadas.
   \item No hay garantía probabilística de haber hallado el óptimo: el análisis de muestreo
   de la sección~\ref{sec:reduccion} muestra que una garantía uniforme sobre todo el espacio
   es inviable con este presupuesto.

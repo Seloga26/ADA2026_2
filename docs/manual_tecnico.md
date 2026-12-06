@@ -1,7 +1,6 @@
 # Manual técnico: Proyecto Oráculo
 
-> Lo marcado *inferencia* no está comprobado. Lo marcado `PENDIENTE` es una verificación
-> que falta. La configuración que se reporta es la **mejor encontrada**; no se afirma que
+> Lo marcado *inferencia* no está comprobado. La configuración que se reporta es la **mejor encontrada**; no se afirma que
 > sea óptima.
 
 Materia: Análisis y Diseño de Algoritmos, 2026-2. Grupo `ADAG1`. Integrantes: Sebastián
@@ -18,8 +17,8 @@ con 8 opciones por ranura y una temperatura. Hay 32 768 configuraciones con temp
 fija (98 304 con las 3 temperaturas). La precisión es la fracción de instancias cuyas
 restricciones se cumplen todas (puntaje todo-o-nada).
 
-Salida del proyecto: una configuración y el historial de cómo se halló. El archivo
-Hay un `entrega.json` por algoritmo, que guarda esa configuración para el notebook de
+Salida del proyecto: una configuración por algoritmo y el historial de cómo se halló. Hay
+un `entrega.json` por algoritmo, que guarda esa configuración para el notebook de
 evaluación (sección 5.4).
 
 ## 2. Entorno
@@ -407,17 +406,21 @@ fecha exacta de la ejecución no quedó registrada.
 ## 7. Validación
 
 - Las pruebas automáticas están en `tests/`. Con `uv run pytest` o
-  `.venv/Scripts/python.exe -m pytest` pasan **265 pruebas** (comprobado el 2026-12-05).
+  `.venv/Scripts/python.exe -m pytest` pasan **269 pruebas** (comprobado el 2026-12-05).
   En Windows puede fallar el directorio temporal de pytest con `PermissionError`; se
   resuelve con `--basetemp=<carpeta propia>`.
-- La validación con `oraculo.validar` (87 instancias) ya se usó **una sola vez**, sobre la
-  configuración ya elegida (D12). Si se eligiera con validación, dejaría de ser prueba.
+- La validación con `oraculo.validar` (87 instancias) se usa **una sola vez por
+  configuración**, sobre la configuración ya elegida (D12, D21). Si se eligiera con
+  validación, dejaría de ser prueba.
 - La nota final sale de un test privado con familias de restricciones que no están en
   los datos visibles. Si traen familias que no están en IFEvalG, `oraculo.py` lanza
   `KeyError` y el notebook de evaluación no carga verificadores extra; no se ha podido
   confirmar.
-- `notebooks/evaluacion.ipynb` clona `main`: las entregas deben estar en `main` antes de la
-  prueba final. `PENDIENTE`: probarlo desde un clon limpio con las cuatro entregas.
+- `notebooks/evaluacion.ipynb` clona `main`. Se probó desde un clon limpio el 2026-12-05,
+  con las cuatro entregas y un archivo de prueba de 10 instancias de búsqueda: corre sin
+  editar nada y sus resultados coinciden con `matriz_por_instancia.csv`. La prueba encontró
+  un error de sintaxis en la celda 5, ya corregido; `tests/test_notebooks.py` revisa ahora la
+  sintaxis de todas las celdas de todos los notebooks.
 - Validación de las entregas de `segunda-entrega/` (D21), en
   `resultados/validacion/validaciones.json`: backtracking y coordenadas (estilo 3), 18,4 %
   (16 de 87), reutilizada de la primera entrega; uniforme y UCB1 (estilo 5), 14,9 % (13 de
@@ -426,15 +429,17 @@ fecha exacta de la ejecución no quedó registrada.
 
 ## 8. Límites y lo no desarrollado
 
-- **No se afirma óptimo global ni del subcatálogo.** La configuración es la mejor
-  encontrada (D8, D17).
+- **No se afirma óptimo global.** La configuración es la mejor encontrada (D8, D17). El
+  exacto demostró que es el óptimo único del subcatálogo de 32 configuraciones (D24).
 - **Exacto con el modelo real:** solo sobre un subcatálogo de 32 configuraciones (D24).
 - **Uniforme frente a UCB1** se compara repitiendo aciertos guardados de 117
   configuraciones (D25), no con generaciones nuevas.
 - **No desarrollado:** Successive Halving, descartado con justificación (D4).
 - **Óptimos locales:** la búsqueda por coordenadas puede quedar en un óptimo local; con
-  dos arranques solo se muestrea ese riesgo. Los dos arranques pararon por convergencia
-  (el 0 en su pasada 3 y el 1 en la 2).
+  cuatro arranques solo se muestrea ese riesgo. Los de la primera campaña pararon por
+  convergencia (el 0 en su pasada 3 y el 1 en la 2); en la segunda, el 2 paró por el tope
+  de pasadas y el 3 por el presupuesto B₂, así que sus resultados no son óptimos locales
+  verificados.
 - **El arranque 1 no es independiente:** usó exclusiones derivadas de las trazas del
   arranque 0. La premisa de excluir la estrategia 3 resultó falsa (15 % en la pasada 3 del
   arranque 0 y 12 % como vecino del arranque 1), sin cambiar ninguna ganadora.

@@ -8,7 +8,7 @@ primera produjo la configuración de la primera entrega
 (subsección~\ref{sec:segunda-campana}) repite la búsqueda por coordenadas con el contador
 persistente y compartido que pidió la retroalimentación. Cada resultado remite a una celda
 de un notebook (\ruta{notebooks/busqueda.ipynb}, secciones B1 a B7, y
-\ruta{notebooks/busqueda_segunda_entrega.ipynb}, secciones S1 a S7) o a un archivo de
+\ruta{notebooks/busqueda_segunda_entrega.ipynb}, secciones S1 a S8) o a un archivo de
 \ruta{resultados/}. Lo comprobado y lo que es hipótesis se distinguen en cada caso. En
 todo el texto, \emph{mejor encontrada} no significa óptima.
 
@@ -379,10 +379,11 @@ que la otra. Tampoco se cambia ninguna entrega: la validación no elige (D21).
   óptimo local. No se midió la variabilidad entre semillas del modelo.
   \item La velocidad ($1{,}99$ s por generación) se midió con una sola configuración; en la
   corrida del exacto sobre el subcatálogo fue de $2{,}33$ s.
-  \item Los barridos de $T(n)$, en generaciones y en tiempo real, se hicieron para el exacto
-  con el modelo sintético (sección~\ref{sec:exacto}). La cota de costo de la
-  sección~\ref{sec:aproximados} se contrasta solo con las generaciones observadas, no con un
-  barrido de tiempos.
+  \item Los barridos de $T(n)$, en generaciones y en tiempo real, se hicieron con el modelo
+  sintético, para el exacto (sección~\ref{sec:exacto}), coordenadas
+  (sección~\ref{sec:aproximados}) y el reparto (sección~\ref{sec:reparto}). Con el modelo
+  real solo se contrastan las generaciones observadas, porque el tiempo es el número de
+  generaciones por los segundos de cada una.
   \item Con las $100$ instancias de búsqueda y las $87$ de validación, los resultados de la
   sección no generalizan sin supuestos a otras familias de restricciones.
 \end{itemize}

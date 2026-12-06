@@ -5,7 +5,7 @@
 \subsection{Discrepancias entre las fuentes}
 
 El repositorio base manda en datos y ejecución; el enunciado, en entregables, pesos y rigor
-(D1). La guía de la primera entrega manda sobre el enunciado en esta entrega y en la
+(D1). La guía de la primera entrega manda sobre el enunciado en esa entrega y en la
 reducción (D13). La tabla registra las diferencias y la decisión tomada en cada caso.
 
 \begin{center}
@@ -56,8 +56,10 @@ Otras inconsistencias comprobadas:
   \item \textbf{Arranques no independientes.} El arranque 1 usó exclusiones derivadas del
     arranque 0, de modo que no mide el riesgo de óptimos locales como lo haría una repetición
     independiente. En su archivo de historial, la columna \texttt{arranque} dice 0.
-  \item \textbf{Mejor configuración del arranque 1.} Su 17\,\% no es un óptimo local completo:
-    15 de sus 35 vecinos no se evaluaron por esas exclusiones.
+  \item \textbf{Mejor configuración del arranque 1.} Durante la búsqueda, su 17\,\% no era un
+    óptimo local completo: 15 de sus 35 vecinos no se evaluaron por esas exclusiones. Se
+    evaluaron después, como experimento aparte, y ninguno lo supera
+    (Sección~\ref{sec:experimentos}).
   \item \textbf{Una premisa falsa.} Una de las exclusiones suponía que la opción 3 de
     \texttt{estrategia} nunca pasaba de 10\,\%, pero alcanzó 15\,\% en la tercera pasada del
     arranque 0. Esto no cambia la configuración elegida.
