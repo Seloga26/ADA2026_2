@@ -165,3 +165,49 @@ def test_las_cuatro_entregas_estan_validadas_sin_llamar_al_oraculo():
     assert aciertos == {"backtracking": 16, "coordenadas": 16,
                         "reparto_uniforme": 13, "ucb1": 13}
     assert all(datos["n"] == 87 for _, _, datos in filas)
+
+
+def test_comparar_historiales_acepta_la_misma_corrida_y_detecta_diferencias(tmp_path):
+    from busqueda_prompt.algoritmos import coordenadas
+    from busqueda_prompt.experimentos.segunda_campana import comparar_historiales
+    ranuras, oraculo, instancias = generar((4, 4, 4), n=10, reglas=6, semilla=3)
+    registro = tmp_path / "registro.jsonl"
+    rutas = [tmp_path / "original.csv", tmp_path / "repeticion.csv"]
+    for ruta in rutas:  # la segunda corrida parte con el registro lleno, como en el notebook
+        coordenadas.resolver(oraculo, ranuras, (4, 4, 4), instancias, presupuesto=10_000,
+                             semilla_busqueda=1, ruta_historial=ruta, ruta_registro=registro)
+    assert comparar_historiales(rutas[1], rutas[0]) > 1
+    otra = tmp_path / "otra.csv"
+    coordenadas.resolver(oraculo, ranuras, (4, 4, 4), instancias, presupuesto=10_000,
+                         semilla_busqueda=2, ruta_historial=otra)
+    with pytest.raises(AssertionError):
+        comparar_historiales(otra, rutas[0])
+
+
+def test_los_historiales_reales_se_comparan_consigo_mismos():
+    from busqueda_prompt.experimentos.segunda_campana import comparar_historiales
+    for a in (2, 3):
+        ruta = f"resultados/segunda_campana/historial_arranque_{a}.csv"
+        assert comparar_historiales(ruta, ruta) == {2: 108, 3: 43}[a]
+
+
+def test_repetir_un_arranque_cortado_por_b_se_corta_en_el_mismo_paso(tmp_path):
+    # Como el arranque 3: otro arranque gasta primero, y este se corta por el tope compartido.
+    from busqueda_prompt.algoritmos import coordenadas
+    from busqueda_prompt.contado import leer_registro
+    from busqueda_prompt.experimentos.segunda_campana import comparar_historiales
+    ranuras, oraculo, instancias = generar((4, 4, 4), n=10, reglas=6, semilla=3)
+    registro = tmp_path / "registro.jsonl"
+    comun = dict(presupuesto=150, ruta_registro=registro)
+    coordenadas.resolver(oraculo, ranuras, (4, 4, 4), instancias, semilla_busqueda=1, **comun)
+    original = coordenadas.resolver(oraculo, ranuras, (4, 4, 4), instancias, semilla_busqueda=2,
+                                    ruta_historial=tmp_path / "a.csv", **comun)
+    assert original.consultas == len(leer_registro(registro)) == 150  # lo cortó B
+    copia = tmp_path / "copia.jsonl"
+    copia.write_bytes(registro.read_bytes())
+    for semilla, ruta in ((1, None), (2, tmp_path / "b.csv")):
+        r = coordenadas.resolver(oraculo, ranuras, (4, 4, 4), instancias, semilla_busqueda=semilla,
+                                 presupuesto=150, ruta_registro=copia, ruta_historial=ruta)
+    assert r.ganadora == original.ganadora and r.precision == original.precision
+    assert comparar_historiales(tmp_path / "b.csv", tmp_path / "a.csv") > 1
+    assert len(leer_registro(copia)) == len(leer_registro(registro))  # nada nuevo

@@ -141,3 +141,25 @@ def escribir_entrega(carpeta, algoritmo, config, semana, grupo="ADAG1"):
         json.dump(entrega, archivo, ensure_ascii=False)
         archivo.write("\n")
     return cargar_entrega(ruta)
+
+
+CAMPOS_COMPARABLES = ("paso", "ranura", "opcion", "config", "precision", "mejor_precision",
+                      "decision")
+
+
+def comparar_historiales(ruta_repeticion, ruta_original):
+    """Comprueba que una repetición desde el caché recorrió los mismos pasos que el original.
+
+    Compara paso a paso todo menos `consultas` (el contador de una repetición ya parte lleno)
+    y `arranque`. Devuelve el número de filas; lanza AssertionError en la primera diferencia.
+    """
+    def filas(ruta):
+        with open(ruta, encoding="utf-8", newline="") as archivo:
+            return [tuple(f[c] for c in CAMPOS_COMPARABLES) for f in csv.DictReader(archivo)]
+
+    repetidas, originales = filas(ruta_repeticion), filas(ruta_original)
+    for i, (a, b) in enumerate(zip(repetidas, originales), start=1):
+        assert a == b, f"fila {i} distinta: {a} frente a {b}"
+    assert len(repetidas) == len(originales), (
+        f"{len(repetidas)} filas en la repetición frente a {len(originales)} en el original")
+    return len(repetidas)
