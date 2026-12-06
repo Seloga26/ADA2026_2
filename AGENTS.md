@@ -147,6 +147,7 @@ Se tomaron sin posibilidad de nueva consulta a la docente.
 | **D28** | Emparejamiento de variantes: eliminación sucesiva + temperatura, coordenadas + recocido simulado, reparto uniforme + UCB1. El backtracking queda como referencia exacta. | Cada algoritmo recibe exactamente una variante; es el emparejamiento que suponen los controles de la guía (841 428 y el contraejemplo de búsqueda local). |
 | **D29** | Conteo de la guía: "consultas" son todas las evaluaciones (configuración, instancia) de cada ronda, sin descontar el caché (280 376 y 841 428). Se reportan aparte las generaciones nuevas de D11 (140 288 y 420 864). B limita las generaciones nuevas. | Reproduce exactamente las cifras de control sin mezclarlas con el contador de B. |
 | **D30** | Temperatura en el sintético: ruido que se suma por temperatura (0.0: 0; 0.3: 0,1; 0.7: 0,25). Con 0.0 el oráculo no cambia. | El sintético no tenía temperatura; 0.0 determinista, como el modelo real con temperatura 0.0 (D2). |
+| **D31** | Recocido simulado (`algoritmos/recocido.py`): mismo vecindario que coordenadas, Δ en aciertos, enfriamiento geométrico t0 = 2 y alfa = 0,99, devuelve la mejor vista. Se compara con coordenadas con el mismo B. El contraejemplo de (A₁, B₁) es construcción del equipo: el monitor no da los valores del suyo (2026-12-06). | La guía pide comparar la metaheurística con el algoritmo que la recibe e incluir ese contraejemplo; el monitor no comparte el óptimo para no sesgar los algoritmos. |
 
 ---
 

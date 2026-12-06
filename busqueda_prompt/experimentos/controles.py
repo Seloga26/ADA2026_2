@@ -6,6 +6,7 @@ Uso: `uv run python -m busqueda_prompt.experimentos.controles <caso>`, o `todos`
 |---|---|
 | `eliminacion` | Eliminación sucesiva sobre 32 768 configuraciones, n0 = 1, n = 100: 280 376 consultas |
 | `eliminacion_temperatura` | La misma con temperaturas 0.0, 0.3 y 0.7 (98 304 configuraciones): 841 428 consultas |
+| `recocido_contraejemplo` | Coordenadas parte de (A1, B1) y se queda en 1 acierto; el recocido, con la misma partida y semilla 1, llega al óptimo (2) |
 | `ucb1` | UCB1 frente al reparto uniforme con el mismo B, para 7 valores de B y 100 repeticiones; debe dar las tablas de `resultados/reparto/` |
 
 Cada caso escribe en `resultados/controles/`:
@@ -113,9 +114,41 @@ def control_ucb1():
     return datos
 
 
+def control_recocido_contraejemplo():
+    from busqueda_prompt.experimentos import comparar_recocido as cr
+
+    historial_co, historial_re = [], []
+    print("recocido_contraejemplo: ranuras A y B con opciones 0, 1 y 2; 3 instancias; "
+          "partida (A1, B1); semilla 1")
+    t0 = time.perf_counter()
+    co, re, a_co, a_re = cr.correr_contraejemplo(SEMILLA, historial_co, historial_re)
+    segundos = time.perf_counter() - t0
+    for f in historial_co:
+        print("coordenadas", f["config"], f["precision"], f["decision"])
+    for f in historial_re:
+        if f["decision"] != "descarta":
+            print(f"recocido it {f['iteracion']:3d} {f['config']} aciertos {f['aciertos']} "
+                  f"T {f['temperatura_recocido']} p {f['probabilidad']} {f['decision']}")
+    datos = {
+        "caso": "recocido_contraejemplo", "inicio": {"A": 1, "B": 1}, "instancias": 3,
+        "semilla": SEMILLA, "iteraciones": cr.ITERACIONES_CONTRAEJEMPLO, "t0": cr.T0,
+        "alfa": cr.ALFA, "aciertos_coordenadas": a_co, "ganadora_coordenadas": co.ganadora,
+        "generaciones_coordenadas": co.consultas, "aciertos_recocido": a_re,
+        "ganadora_recocido": re.ganadora, "generaciones_recocido": re.consultas,
+        "esperado": {"coordenadas": 1, "recocido": 2},
+        "coincide": a_co == 1 and a_re == 2, "segundos": round(segundos, 4),
+    }
+    traza = ([{"algoritmo": "coordenadas", **f} for f in historial_co]
+             + [{"algoritmo": "recocido", **f} for f in historial_re])
+    columnas = sorted({c for f in traza for c in f}, key=lambda c: (c != "algoritmo", c))
+    _guardar("recocido_contraejemplo", datos, [{c: f.get(c, "") for c in columnas} for f in traza])
+    return datos
+
+
 CASOS = {
     "eliminacion": control_eliminacion,
     "eliminacion_temperatura": control_eliminacion_temperatura,
+    "recocido_contraejemplo": control_recocido_contraejemplo,
     "ucb1": control_ucb1,
 }
 

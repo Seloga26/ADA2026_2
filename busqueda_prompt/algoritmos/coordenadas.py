@@ -56,7 +56,7 @@ class _Registro:  # clase auxiliar; el "_" inicial indica que es de uso interno 
 def resolver(oraculo, ranuras, opciones, instancias, semilla=1, presupuesto=None,
              arranques=1, max_pasadas=2, temperatura=0.0, semilla_busqueda=0,
              orden_ranuras=None, historial=None, ruta_historial=None, mostrar=None,
-             opciones_excluidas=None, motivo=None, ruta_registro=None):
+             opciones_excluidas=None, motivo=None, ruta_registro=None, inicio=None):
     """Devuelve la mejor config hallada entre todos los arranques.
 
     `historial` (lista) recibe una fila por evaluación con las columnas de
@@ -70,6 +70,10 @@ def resolver(oraculo, ranuras, opciones, instancias, semilla=1, presupuesto=None
 
     `ruta_registro` guarda en un archivo lo ya cobrado, para que varias ejecuciones
     compartan un único contador de B (ver `OraculoContado`).
+
+    `inicio` ({ranura: opción}) fija el punto de partida del primer arranque en lugar de
+    sortearlo; lo usa el contraejemplo de la variante de recocido (D31). Los arranques
+    siguientes, si los hay, se sortean como siempre.
     """
     # --- Validación de argumentos: fallar pronto y con mensaje claro ---
     if arranques < 1 or max_pasadas < 1:  # sin al menos un arranque y una pasada no hay búsqueda
@@ -106,6 +110,10 @@ def resolver(oraculo, ranuras, opciones, instancias, semilla=1, presupuesto=None
             # Config inicial: una opción al azar por ranura (comprensión de diccionario) y se une la temperatura con "|" (unión de dicts).
             # rng.choice elige una opción permitida al azar (las excluidas nunca salen como punto de partida).
             actual = {r: rng.choice(permitidas[r]) for r in ranuras} | {"temperatura": temperatura}
+            if inicio is not None and a == 0:  # punto de partida fijado: reemplaza al sorteado
+                if any(inicio.get(r) not in permitidas[r] for r in ranuras):
+                    raise ValueError("inicio debe dar una opción permitida para cada ranura")
+                actual = {r: inicio[r] for r in ranuras} | {"temperatura": temperatura}
             if motivo:  # si hay una decisión tomada con las trazas, queda escrita antes de buscar
                 detalle = f"decide: {motivo}; orden={orden}; excluidas={ {r: sorted(v) for r, v in excluidas.items()} }"  # texto con orden y exclusiones aplicadas
                 registro.anotar(arranque=a, ranura="", opcion="", config="", precision="",  # fila sin evaluación: solo documenta
