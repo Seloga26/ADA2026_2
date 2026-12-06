@@ -103,6 +103,90 @@ y en cada hoja la condición de abandono $0+(n-j+1)\le0$ nunca se cumple, así q
 hojas evalúan sus $n$ instancias.
 \end{proof}
 
+\subsection{\texorpdfstring{Deducción paso a paso de $T(n)$}{Deducción paso a paso de T(n)}}
+\label{sec:exacto-deduccion}
+
+La demostración anterior se desarrolla aquí de dos maneras: contando cuántas veces se ejecuta
+cada operación del algoritmo~\ref{alg:backtracking} y resolviendo la recurrencia de
+\textsc{Explorar}. Se analiza el peor caso del teorema~\ref{teo:exacto-costo}: sin $U$ (como
+con el modelo real, D6) y con un oráculo en el que ninguna configuración cumple ninguna
+instancia, de modo que la cota D5 nunca abandona.
+
+\paragraph{Notación.} $P_\ell=\prod_{i=1}^{\ell}k_i$ es el número de nodos del nivel $\ell$,
+con $P_0=1$ (la raíz) y $P_L=|\conf|$ (las hojas). El total de nodos es
+$N=\sum_{\ell=0}^{L}P_\ell$. Cada operación elemental cuesta una constante $c_i$, y una
+generación del modelo cuesta $g$.
+
+\paragraph{Conteo de operaciones.}
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.47\textwidth}cc}
+\toprule
+Operación del algoritmo~\ref{alg:backtracking} & Costo & Veces en el peor caso \\
+\midrule
+Inicializar $a^*$ y $c^*$, y llamada inicial & $c_0$ & $1$ \\
+Llamar a \textsc{Explorar} y comparar $\ell=L$ & $c_1$ & $N$ \\
+Nodo interno: comprobar si se usa $U$ & $c_2$ & $N-|\conf|$ \\
+Nodo interno: una vuelta del ciclo de opciones y construir $p\cup\{\ell+1\mapsto o\}$ (copiar hasta $L$ ranuras) & $c_3L$ & $\sum_{\ell=1}^{L}P_\ell=N-1$ \\
+Hoja: $a\gets0$, comparar $a>a^*$ y actualizar $c^*$ & $c_4$ & $|\conf|$ \\
+Hoja: una vuelta del ciclo en $j$ y revisar la cota D5 & $c_5$ & $|\conf|\cdot n$ \\
+Hoja: preguntar si $p$ cumple $x_j$ (una generación) & $g$ & $|\conf|\cdot n$ \\
+Hoja: $a\gets a+1$ & $c_6$ & $0$ (nunca acierta) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La cuarta fila cuenta una vuelta por cada hijo: el nivel $\ell$ tiene $P_\ell$ nodos y cada uno
+genera $k_{\ell+1}$ hijos, así que hay $\sum_{\ell=0}^{L-1}P_\ell k_{\ell+1}=\sum_{\ell=1}^{L}P_\ell$
+vueltas, una por cada nodo salvo la raíz. Sumando costo por veces:
+\[
+T(n)=c_0+c_1N+c_2\bigl(N-|\conf|\bigr)+c_3L\,(N-1)+c_4|\conf|+(c_5+g)\,|\conf|\,n .
+\]
+Si todo $k_i\ge2$, $P_\ell\le|\conf|/2^{L-\ell}$ y $N\le|\conf|\sum_{m\ge0}2^{-m}<2|\conf|$. Por
+tanto
+\[
+(c_5+g)\,|\conf|\,n\;\le\;T(n)\;\le\;(c_5+g)\,|\conf|\,n+\bigl(2c_1+c_2+2c_3L+c_4\bigr)|\conf|+c_0 ,
+\]
+es decir, $T(n)=\Theta\bigl(|\conf|\,(n+L)\bigr)$, y $T(n)=\Theta(|\conf|\cdot n)$ cuando $L$ es
+fijo. El número de generaciones es exactamente el término de $g$: $G(n)=|\conf|\cdot n$.
+
+\paragraph{La misma cuenta como recurrencia.} Sea $T_\ell$ el costo de una llamada a
+\textsc{Explorar} en el nivel $\ell$. Una hoja recorre sus $n$ instancias, y un nodo interno
+hace su trabajo propio y llama $k_{\ell+1}$ veces al nivel siguiente:
+\[
+T_L=c_1+c_4+(c_5+g)\,n,\qquad
+T_\ell=k_{\ell+1}\,T_{\ell+1}+k_{\ell+1}\,c_3L+c_1+c_2\quad(0\le\ell<L).
+\]
+Al desarrollarla desde la raíz, cada nivel multiplica por su número de opciones:
+\[
+T_0=k_1T_1+k_1c_3L+c_1+c_2
+   =k_1k_2T_2+(k_1+k_1k_2)\,c_3L+(1+k_1)(c_1+c_2)=\cdots
+\]
+y tras $L$ pasos,
+\[
+T_0=P_L\,T_L+c_3L\sum_{\ell=1}^{L}P_\ell+(c_1+c_2)\sum_{\ell=0}^{L-1}P_\ell ,
+\]
+que, con $P_L=|\conf|$ y $T(n)=c_0+T_0$, es la suma de la tabla. Con todas las ranuras de
+$k\ge2$ opciones, $P_\ell=k^\ell$ y las sumas son geométricas:
+\[
+T(n)=k^L\bigl((c_5+g)\,n+c_1+c_4\bigr)+c_3L\,\frac{k\,(k^L-1)}{k-1}+(c_1+c_2)\,\frac{k^L-1}{k-1}+c_0 ,
+\]
+exponencial en $L$ y lineal en $n$.
+
+\paragraph{Caso del proyecto.} Con $L=5$ y $k=8$: $|\conf|=8^5=32\,768$ hojas,
+$N=1+8+64+512+4\,096+32\,768=37\,449$ nodos y $G=32\,768\cdot100=3\,276\,800$ generaciones.
+A los $1{,}99$ s por generación medidos en la T4 (sección~\ref{sec:experimentos}), serían unos
+$6{,}5$ millones de segundos, unos 75 días de GPU. El término de $g$ domina: los demás son a lo sumo unas $2|\conf|(L+2)$ operaciones elementales
+de Python, despreciables frente a segundos por generación.
+
+\paragraph{Variante con temperatura (sección 4.5 del enunciado).} La temperatura con 3 niveles es
+una sexta ranura con $k_6=3$. Entonces $|\conf|=3\cdot32\,768=98\,304$,
+$N=37\,449+98\,304=135\,753$ y $G=98\,304\cdot100=9\,830\,400$, el triple. La forma de $T(n)$
+no cambia: sigue siendo $\Theta(|\conf|\cdot n)$, y ahora $|\conf|$ incluye el factor $3$. Las
+campañas fijaron la temperatura en $0{,}0$ (D2), así que esta variante se analiza pero no se
+ejecuta.
+
 En el mejor caso, si la primera configuración cumple todo, $a^*=n$ y las demás se abandonan
 antes de su primera generación: el costo es $n$. Ambos extremos están cubiertos por pruebas
 automáticas. Con $U$, cada nodo interno suma $O(n\cdot|R|)$ operaciones sin generaciones.

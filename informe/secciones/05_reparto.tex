@@ -66,6 +66,21 @@ $0{,}024$ s) por el recorrido de los $K$ índices.
 
 \subsection{Garantías}
 
+\paragraph{Limitación del uniforme: varianza con pocas muestras.} Con puntaje todo-o-nada,
+cada tirada del brazo $j$ es un acierto ($1$) o un fallo ($0$), y con $m$ muestras sin
+reposición la precisión observada $\hat p_j$ tiene varianza
+\[
+  \mathrm{Var}(\hat p_j)=\frac{p_j(1-p_j)}{m}\cdot\frac{n-m}{n-1}.
+\]
+Con $p_j=0{,}20$, el mejor brazo, y $m=2$ (lo que recibe cada brazo con $B=234$), la
+probabilidad de no ver ningún acierto es $\frac{80}{100}\cdot\frac{79}{99}\approx0{,}64$: casi
+dos de cada tres veces el mejor brazo aparenta $0\,\%$, y empata con los peores. Con $m=20$
+($B=2\,340$), la desviación típica es $\sqrt{0{,}16/20\cdot80/99}\approx0{,}08$, del mismo
+orden que la distancia entre el mejor brazo y la media de los 117 ($0{,}20$ frente a
+$0{,}104$). Por eso con presupuestos pequeños el uniforme elige casi al azar entre los
+buenos, y conviene concentrar las muestras en los brazos prometedores, que es lo que hace
+UCB1.
+
 \paragraph{Uniforme.} Cada brazo recibe al menos $m=\lfloor B'/K\rfloor$ muestras.
 
 \begin{proposicion}\label{prop:uniforme}
