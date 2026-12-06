@@ -265,6 +265,24 @@ Reparto uniforme & UCB1 & 7 valores de $B$, 100 repeticiones \\
 \end{itemize}
 \end{frame}
 
+\begin{frame}{Garantías que pide la guía}
+\small
+\begin{itemize}
+  \item \textbf{Factibilidad} $n_0\,2^{R-1}\le n$: falla ($2^{14}>100$). Con tope, $280\,376$
+  frente a $491\,520$ sin tope y $3\,276\,800$ exhaustiva.
+  \item \textbf{Una regla por instancia} (teorema 2.3.1): cobertura monótona y submodular,
+  matroide de partición; voraz desde vacío $\ge\frac12$ óptimo:
+  $f(O)\le f(G)+\sum_j f_{G_{<j}}(o_j)\le f(G)+\sum_j f_{G_{<j}}(g_j)=2f(G)$.
+  Ajustada; frente al exacto, peor razón $0{,}73$ en 150 problemas.
+  \item \textbf{Uniforme} (Hoeffding): $\Pr[\hat c\ne c^*]\le\sum_{c\ne c^*}e^{-m\Delta_c^2}$,
+  $m=\lfloor B/|C|\rfloor$. Vacía: hacen falta $3{,}5$ millones de consultas.
+  \item \textbf{UCB1} (Auer): acota $\sum_j\Delta_j\,\mathrm{E}[m_j]$, el arrepentimiento
+  acumulado; no dice nada de la recomendación final.
+  \item \textbf{Karnin frente al uniforme}: $H_2\le K/\Delta_{\min}^2$, pero paga $8\log_2K$; con
+  brechas casi iguales, el uniforme necesita menos.
+\end{itemize}
+\end{frame}
+
 \begin{frame}{Presupuesto: contador persistente y compartido}
 \begin{itemize}
   \item Primera observación atendida: catálogo implícito frente a lista explícita.

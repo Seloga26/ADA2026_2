@@ -13,7 +13,7 @@ etiqueta `primera-entrega`.
 | Informe técnico (formalización, reducción, algoritmos, T(n), experimentos) | `informe/` (fuente LaTeX); PDF en `informe/informe_entrega_final.pdf` |
 | Manual técnico (entorno, arquitectura, uso, validación y límites) | [`docs/manual_tecnico.md`](docs/manual_tecnico.md); PDF en `docs/manual_tecnico.pdf` |
 | Diapositivas de la sustentación | `informe/sustentacion.pdf` (fuente `informe/sustentacion.tex`) |
-| Decisiones del proyecto (D1 a D31) | Anexo del informe y `AGENTS.md`, sección 5 |
+| Decisiones del proyecto (D1 a D32) | Anexo del informe y `AGENTS.md`, sección 5 |
 | Bitácora de las sesiones | `docs/bitacora/` |
 
 ## Entregas
@@ -118,6 +118,8 @@ necesitan GPU.
 | `uv run python -m busqueda_prompt.experimentos.medir_aproximados` | Generaciones y tiempo de coordenadas, uniforme y UCB1 frente a n (`resultados/coordenadas/`, `resultados/reparto/`) |
 | `uv run python -m busqueda_prompt.experimentos.alcance_optimo` | Cuántas veces coordenadas alcanza el óptimo plantado (`resultados/coordenadas/alcance_optimo.csv`) |
 | `uv run python -m busqueda_prompt.experimentos.comparar_reparto` | Uniforme frente a UCB1 con el mismo B y las entregas de los dos (`resultados/reparto/`) |
+| `uv run python -m busqueda_prompt.experimentos.cota_reparto` | Proposición 2.4.1 de la guía y cota de Karnin frente a lo observado: frecuencia de elegir la óptima y arrepentimiento simple, por B (`resultados/reparto/cotas.csv`) |
+| `uv run python -m busqueda_prompt.experimentos.teorema_voraz` | Teorema 2.3.1 de la guía: pasada voraz con una regla por instancia frente al backtracking, en 5 tamaños, y el caso en que da la mitad (`resultados/voraz/`) |
 
 Las gráficas del informe las dibuja LaTeX (pgfplots) directamente desde esos CSV.
 

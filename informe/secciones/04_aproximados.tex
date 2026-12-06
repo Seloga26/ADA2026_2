@@ -212,6 +212,92 @@ Tamaño del proyecto (5 ranuras de 8) & 92/100 & 99/100 & 100/100 \\
 Es una observación sobre este generador, no una garantía ni un resultado sobre el modelo
 real.
 
+\subsection{Una regla por instancia: la pasada voraz}
+\label{sec:voraz}
+
+La guía de la segunda entrega (teorema 2.3.1) pide aplicar este caso particular, en el que la
+búsqueda local sí tiene garantía, y compararlo con el exacto donde termina.
+
+\paragraph{Entrada y tamaño.} Las mismas que coordenadas (ranuras, opciones e instancias),
+con la restricción $|R_i|=1$ para toda instancia y sin conflictos entre opciones. El tamaño
+es $L$, los $k_i$ y $n$.
+
+\paragraph{Algoritmo.} Se parte de ninguna opción elegida. Para cada ranura, en orden, se
+elige la opción que más instancias resuelve junto con las ya elegidas (en empate, la de
+menor índice) y no se vuelve a cambiar (\ruta{coordenadas.voraz}). Evalúa configuraciones
+parciales, así que solo se ejecuta con el modelo sintético: el modelo real necesita las cinco
+ranuras.
+
+\paragraph{Costo.} La ranura $i$ prueba sus $k_i$ opciones y cada prueba evalúa $n$ instancias,
+así que hay $\sum_ik_i\le L\,k_{\max}$ evaluaciones y
+\[
+  T(L,k,n)\;=\;c_0+\sum_{i=1}^{L}k_i\,(c_1L+c_2\,n)\;=\;O(L\,k_{\max}\,n),
+\]
+con $c_1L$ por construir la configuración parcial y $c_2$ por instancia. Es una sola pasada de
+coordenadas sin el factor de pasadas: en el proyecto, $40$ evaluaciones, $4\,000$
+generaciones.
+
+\begin{teorema}[Teorema 2.3.1 de la guía; Fisher, Nemhauser y Wolsey~\cite{fisher1978}]\label{teo:voraz}
+Si $|R_i|=1$ para toda instancia y no hay conflictos, la pasada voraz resuelve al menos la
+mitad de las instancias que resuelve la configuración óptima.
+\end{teorema}
+\begin{proof}
+Sea $f(S)$ el número de instancias cuya única regla cubre alguna opción de $S$. Es una función
+de cobertura: monótona y submodular, porque la ganancia de agregar una opción solo puede bajar
+cuando $S$ crece. Elegir una opción por ranura es un matroide de partición. Sean
+$g_1,\dots,g_L$ las elecciones del voraz, $G_{<j}=\{g_1,\dots,g_{j-1}\}$, $G=G_{<L+1}$, y
+$o_1,\dots,o_L$ las del óptimo $O$. Por monotonía y submodularidad,
+\[
+  f(O)\le f(G\cup O)\le f(G)+\sum_j\bigl(f(G\cup\{o_j\})-f(G)\bigr)
+  \le f(G)+\sum_j\bigl(f(G_{<j}\cup\{o_j\})-f(G_{<j})\bigr),
+\]
+la última porque $G_{<j}\subseteq G$. El voraz eligió $g_j$ como la opción de la ranura $j$ con
+mayor ganancia sobre $G_{<j}$, así que cada término es a lo sumo
+$f(G_{<j}\cup\{g_j\})-f(G_{<j})$, y esas ganancias suman $f(G)$. Entonces $f(O)\le2f(G)$.
+\end{proof}
+
+\paragraph{La cota $1/2$ no se puede mejorar.} Ranuras $A$ y $B$ con dos opciones y dos
+instancias, una con la regla $x$ y otra con la $y$. $A_0$ cubre $x$, $A_1$ cubre $y$, $B_0$
+cubre $x$ y $B_1$ nada. El voraz empata en $A$, elige $A_0$, y después ninguna opción de $B$
+suma: 1 instancia. El óptimo $(A_1,B_0)$ resuelve 2
+(\ruta{resultados/voraz/ajustado.csv}). Cuando una instancia exige varias reglas la función
+deja de ser submodular y la garantía se pierde, como muestran los teoremas~\ref{teo:contraejemplo}
+y~\ref{teo:contra-recocido}.
+
+\paragraph{Comparación con el exacto.} Instancias de una regla con el modelo sintético
+(40 reglas, densidad $0{,}06$, sin conflictos), $K=6$ opciones por ranura, $n=60$ y 30
+problemas por tamaño, con $L\in\{2,\dots,6\}$, donde el backtracking termina
+(módulo \ruta{teorema_voraz} de \ruta{busqueda_prompt/experimentos};
+\ruta{resultados/voraz/}). También se corre coordenadas desde un arranque al azar ($P=3$), a
+la que el teorema no se aplica.
+
+\begin{center}
+\small
+\begin{tabular}{rrcccccr}
+\toprule
+ & & \multicolumn{3}{c}{Pasada voraz} & \multicolumn{2}{c}{Coordenadas} & \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+$L$ & $|\conf|$ & razón mín. & razón media & en el óptimo & razón mín. & en el óptimo & exacto (s) \\
+\midrule
+2 & 36 & $0{,}727$ & $0{,}987$ & 28 de 30 & $0{,}727$ & 29 de 30 & $0{,}04$ \\
+3 & 216 & $0{,}731$ & $0{,}967$ & 21 de 30 & $0{,}857$ & 27 de 30 & $0{,}14$ \\
+4 & 1\,296 & $0{,}771$ & $0{,}970$ & 20 de 30 & $0{,}920$ & 23 de 30 & $0{,}41$ \\
+5 & 7\,776 & $0{,}871$ & $0{,}953$ & 12 de 30 & $0{,}840$ & 14 de 30 & $2{,}92$ \\
+6 & 46\,656 & $0{,}842$ & $0{,}941$ & 8 de 30 & $0{,}781$ & 19 de 30 & $25{,}93$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Lectura.} En los 150 problemas el voraz cumple la cota: su peor razón es $0{,}727$,
+lejos de $1/2$, que solo se alcanza en construcciones como la de arriba. La razón media baja
+con $L$ (de $0{,}99$ a $0{,}94$) y cada vez menos problemas quedan en el óptimo, porque hay más
+decisiones que se toman sin volver atrás. Coordenadas, que repite pasadas, llega más veces al
+óptimo, pero su peor caso no es mejor y no tiene garantía: no parte de la configuración vacía
+y la función que optimiza deja de ser submodular en cuanto una instancia exige dos reglas. El
+voraz tarda de 2 a 6 milésimas de segundo en todos los tamaños, porque hace
+$\sum_ik_i=6L$ evaluaciones, mientras el exacto pasa de $0{,}04$ s a 26 s: crece con
+$|\conf|=6^L$, como predice su $O(|\conf|\cdot n)$.
+
 \subsection{Variante metaheurística: recocido simulado}
 \label{sec:recocido}
 

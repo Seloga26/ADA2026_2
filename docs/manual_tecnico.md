@@ -4,7 +4,7 @@
 > sea óptima.
 
 Materia: Análisis y Diseño de Algoritmos, 2026-2. Grupo `ADAG1`. Integrantes: Sebastián
-López y Dylber Cabrera. Las decisiones citadas (D1 a D31) están en
+López y Dylber Cabrera. Las decisiones citadas (D1 a D32) están en
 `AGENTS.md`, sección 5. El análisis teórico (formalización, reducción, costo y cotas) está
 en el informe, `informe/main.tex`.
 
@@ -79,6 +79,8 @@ busqueda_prompt/
     controles.py          casos de control de la guía de la segunda entrega
     medir_eliminacion.py  barridos de la eliminación sucesiva, con y sin temperatura
     comparar_recocido.py  recocido frente a coordenadas, contraejemplo y barrido
+    teorema_voraz.py      teorema 2.3.1 de la guía: voraz frente al backtracking
+    cota_reparto.py       proposición 2.4.1 y cota de Karnin frente a lo observado
 notebooks/            medicion_velocidad, busqueda, busqueda_segunda_entrega, evaluacion
 primera-entrega/      coordenadas/entrega.json
 segunda-entrega/      un entrega.json por algoritmo
@@ -314,6 +316,23 @@ temperatura, y `ajuste.json`); el segundo, `resultados/recocido/` (contraejemplo
 semillas, comparación con coordenadas con el mismo B en 60 problemas y barrido de n). La
 familia difícil calcula el óptimo por fuerza bruta sobre las 32 768 y tarda unos minutos.
 
+Teorema 2.3.1 de la guía y cotas del reparto:
+
+```
+uv run python -m busqueda_prompt.experimentos.teorema_voraz
+uv run python -m busqueda_prompt.experimentos.cota_reparto
+```
+
+`coordenadas.voraz(oraculo, ranuras, opciones, instancias, semilla=1, presupuesto=None,
+temperatura=0.0, historial=None)` hace una pasada voraz desde ninguna opción elegida: en cada
+ranura, la opción que más instancias resuelve con las ya elegidas (en empate, la de menor
+índice). Evalúa configuraciones parciales, así que solo sirve con el oráculo sintético.
+`teorema_voraz` la compara con el backtracking con una regla por instancia (L de 2 a 6, K = 6,
+n = 60, 30 problemas por tamaño) y escribe `resultados/voraz/` (`problemas.csv`,
+`resumen.csv`, `ajustado.csv`); tarda unos minutos por el exacto con L = 6. `cota_reparto`
+usa los 117 brazos reales y escribe `resultados/reparto/cotas.csv` y
+`presupuesto_necesario.csv`; no genera nada. Pruebas: `tests/test_voraz.py`.
+
 ## 4. Historial de la búsqueda (CSV)
 
 Cada paso se agrega al CSV abriéndolo y cerrándolo en cada fila, de modo que Drive lo
@@ -470,7 +489,7 @@ fecha exacta de la ejecución no quedó registrada.
 ## 7. Validación
 
 - Las pruebas automáticas están en `tests/`. Con `uv run pytest` o
-  `.venv/Scripts/python.exe -m pytest` pasan **295 pruebas** (comprobado el 2026-12-06).
+  `.venv/Scripts/python.exe -m pytest` pasan **309 pruebas** (comprobado el 2026-12-06).
   En Windows puede fallar el directorio temporal de pytest con `PermissionError`; se
   resuelve con `--basetemp=<carpeta propia>`.
 - La validación con `oraculo.validar` (87 instancias) se usa **una sola vez por

@@ -148,6 +148,7 @@ Se tomaron sin posibilidad de nueva consulta a la docente.
 | **D29** | Conteo de la guía: "consultas" son todas las evaluaciones (configuración, instancia) de cada ronda, sin descontar el caché (280 376 y 841 428). Se reportan aparte las generaciones nuevas de D11 (140 288 y 420 864). B limita las generaciones nuevas. | Reproduce exactamente las cifras de control sin mezclarlas con el contador de B. |
 | **D30** | Temperatura en el sintético: ruido que se suma por temperatura (0.0: 0; 0.3: 0,1; 0.7: 0,25). Con 0.0 el oráculo no cambia. | El sintético no tenía temperatura; 0.0 determinista, como el modelo real con temperatura 0.0 (D2). |
 | **D31** | Recocido simulado (`algoritmos/recocido.py`): mismo vecindario que coordenadas, Δ en aciertos, enfriamiento geométrico t0 = 2 y alfa = 0,99, devuelve la mejor vista. Se compara con coordenadas con el mismo B. El contraejemplo es el de la guía completa (sección 2.3): A = {A₁, A₂}, B = {B₁, B₂}, una instancia exige {a₁, b₁} y q exigen {a₂, b₂}; se corre con q ∈ {2, 3, 5, 10, 20} (2026-12-06; reemplaza la construcción propia anterior). | La guía pide comparar la metaheurística con el algoritmo que la recibe y correr ese contraejemplo para varios q. |
+| **D32** | Teorema 2.3.1 de la guía completa (una regla por instancia): pasada voraz desde ninguna opción elegida (`coordenadas.voraz`, en empate la de menor índice), comparada con el backtracking con L de 2 a 6, K = 6, n = 60 y 30 problemas por tamaño (`experimentos/teorema_voraz.py`). Solo con el sintético. Aprobada el 2026-12-06. | La guía lo exige; el voraz evalúa configuraciones parciales, que el modelo real no admite, y el exacto termina en esos tamaños. |
 
 ---
 
@@ -237,7 +238,8 @@ cuenta personal, sobre la carpeta de Drive `oraculo_ada` (caché, registros y sa
 | Diapositivas de la sustentación | `informe/sustentacion.pdf` |
 | Evidencia ejecutada de la segunda campaña | `resultados/segunda_campana/busqueda_segunda_entrega_evidencia.ipynb` (2026-12-05): todo coincide con el repositorio, 0 generaciones nuevas; prueba en `tests/test_notebooks.py` |
 | Guía de la segunda entrega (G1): eliminación sucesiva con temperatura, recocido y casos de control (D27 a D31) | `resultados/controles/` (280 376, 841 428, contraejemplo 1 frente a q con q ∈ {2, 3, 5, 10, 20}, UCB1 coincide); `resultados/eliminacion/`, `resultados/recocido/`; informe: subsección del recocido, sección de la eliminación sucesiva y tabla de requisitos; README «Casos de control» |
-| Pruebas | 295 pasan con `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider` (en la máquina de Sebastián `uv run` falla) |
+| Guía completa de la segunda entrega: contraejemplo oficial con varios q, teorema 2.3.1 (voraz), factibilidad y tablas 2.1 y 2.2, proposición 2.4.1 y cotas frente a lo observado (D32) | `resultados/voraz/`, `resultados/reparto/cotas.csv`; informe 4.5, 5 y 6 |
+| Pruebas | 309 pasan con `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider` (en la máquina de Sebastián `uv run` falla) |
 
 ### Pendiente
 

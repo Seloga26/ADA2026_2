@@ -21,12 +21,16 @@
   un óptimo local por ranura, pero no tiene razón de aproximación
   (teorema~\ref{teo:contraejemplo}). Con el modelo real, los cuatro arranques terminaron en
   configuraciones distintas (20, 17, 18 y 14\,\%): el punto de partida importa, como predice
-  la teoría.
+  la teoría. Con una regla por instancia sí hay garantía: la pasada voraz desde ninguna opción
+  vale al menos la mitad del óptimo (teorema~\ref{teo:voraz}), la cota es ajustada, y frente
+  al exacto su peor razón observada fue $0{,}73$ (subsección~\ref{sec:voraz}).
 
   \item \textbf{Reparto del presupuesto.} Sobre los 117 brazos de la primera campaña, UCB1
   supera al reparto uniforme desde $B=1\,170$, por 0{,}6 a 1{,}0 puntos de precisión media;
   la ventaja es modesta frente al error estándar y las cotas teóricas resultan vacías con
-  estas brechas (sección~\ref{sec:reparto}).
+  estas brechas (sección~\ref{sec:reparto}). La cota de Hoeffding del uniforme
+  (proposición~\ref{prop:uniforme-guia}) necesitaría unos $3{,}5$ millones de consultas para
+  bajar de $0{,}1$, y la de Auer acota el arrepentimiento acumulado, no la elección final.
 
   \item \textbf{Eliminación sucesiva y temperatura.} Reproduce los controles de la guía,
   $280\,376$ consultas sobre $32\,768$ configuraciones y $841\,428$ con las tres temperaturas,
@@ -35,7 +39,8 @@
   generaciones con caché, diez veces $B_2$ (sección~\ref{sec:eliminacion}).
 
   \item \textbf{Recocido simulado.} Sale del óptimo local que detiene a coordenadas en el
-  contraejemplo de $(A_1,B_1)$ (teorema~\ref{teo:contra-recocido}), pero con el mismo
+  contraejemplo de $(A_1,B_1)$ de la guía, donde coordenadas logra 1 de $q$ y el recocido
+  llega a $q$ en todas las semillas (teorema~\ref{teo:contra-recocido}), pero con el mismo
   presupuesto rinde menos en promedio en problemas difíciles: gana en 9 de 30 y pierde en 14
   (subsección~\ref{sec:recocido}). Su única garantía es asintótica.
 

@@ -107,16 +107,20 @@ contraejemplo, y la medición con al menos cinco tamaños contrastada con $T(n)$
 Pieza & $T(n)$ & Garantía o contraejemplo & Medición \\
 \midrule
 Eliminación sucesiva (y con temperatura) & $Q=\Theta(m\log n)$ consultas; tiempo $O(m(\log n+\log m))$ &
-Karnin, Koren y Somekh (2013), citada como aproximación; vacía con las brechas reales &
-5 tamaños de $n$ y 5 de $m$, con y sin temperatura; consultas iguales a la fórmula \\
+Karnin, Koren y Somekh (2013), citada como aproximación y comparada con la del uniforme; vacías con las brechas reales &
+5 tamaños de $n$ y 5 de $m$, con y sin temperatura; consultas iguales a la fórmula; tablas 2.1 y 2.2 \\
+\addlinespace
+Coordenadas: pasada voraz con una regla por instancia & $O(L\,k_{\max}\,n)$ &
+Al menos $1/2$ del óptimo (teorema 2.3.1, Fisher y otros, 1978), con un caso que la alcanza &
+5 tamaños de $L$ frente al backtracking \\
 \addlinespace
 Recocido simulado & $O(\mathcal{I}(L+k_{\max}+n))$; $n\cdot D$ generaciones &
-Contraejemplo de $(A_1,B_1)$; convergencia asintótica de Hajek (1988) &
+Contraejemplo de $(A_1,B_1)$ con varios $q$; convergencia asintótica de Hajek (1988) &
 5 tamaños de $n$, $R^2=0{,}999$; comparación con coordenadas con el mismo $B$ \\
 \addlinespace
-UCB1 frente a uniforme & $O(Kn+KL+B'(K+L))$ y $O(Kn+KL+B'L)$ &
-Auer y otros (2002), citada como aproximación &
-5 tamaños de $n$; 7 valores de $B$ con datos reales \\
+UCB1 frente a uniforme & $O(Kn+KL+B'(K+L))$ y $O(Kn+KL+B'L)$; según la guía, $O(B+|\conf|)$ y $O(B|\conf|)$ &
+Proposición 2.4.1 (Hoeffding) para el uniforme; Auer y otros (2002), que acota el arrepentimiento acumulado &
+5 tamaños de $n$; 7 valores de $B$, 100 repeticiones: frecuencia del óptimo y arrepentimiento simple \\
 \bottomrule
 \end{tabular}
 \end{center}
