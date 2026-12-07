@@ -134,3 +134,37 @@ def test_con_solucion_plantada_varios_arranques_casi_siempre_alcanzan_el_optimo(
         total += 1
         alcanzan += r.precision == 1.0
     assert alcanzan / total >= 0.9  # no es garantía teórica: medido en 98 de 98 problemas con 3 arranques
+
+
+# --- Reglas de la sustentación individual (regla 1, 2 y 3 sobre la elección del índice) ---
+
+@pytest.mark.parametrize("regla", (1, 2, 3))
+@pytest.mark.parametrize("semilla", range(10))
+def test_reglas_no_bajan_del_inicio_ni_superan_al_optimo(regla, semilla):
+    ranuras, oraculo, instancias = _caso(semilla, conflictos=2)
+    hist = []
+    r = coordenadas.resolver(oraculo, ranuras, OPCIONES, instancias, max_pasadas=3,
+                             historial=hist, regla=regla)
+    inicio = next(f["precision"] for f in hist if f["decision"] == "inicio")
+    exacto = fuerza_bruta.resolver(oraculo, configuraciones(ranuras, OPCIONES), instancias)
+    assert inicio <= r.precision <= exacto.precision
+
+
+def test_regla_2_sale_del_contraejemplo_de_la_guia():
+    from busqueda_prompt.experimentos.comparar_recocido import contraejemplo
+    for q in (2, 3, 5, 10, 20):
+        ranuras, opciones, oraculo, instancias, inicio = contraejemplo(q)
+        n = len(instancias)
+        aciertos = {regla: round(coordenadas.resolver(oraculo, ranuras, opciones, instancias,
+                                                      inicio=inicio, max_pasadas=3,
+                                                      regla=regla).precision * n)
+                    for regla in (0, 1, 2, 3)}
+        # Desde (A1, B1) ningún cambio de una sola ranura sube: 0, 1 y 3 se quedan en 1.
+        # La regla 2 guarda también (A2, B1), que vale 0, y desde ahí llega a (A2, B2) = q.
+        assert aciertos == {0: 1, 1: 1, 2: q, 3: 1}
+
+
+def test_regla_invalida():
+    ranuras, oraculo, instancias = _caso(0)
+    with pytest.raises(ValueError):
+        coordenadas.resolver(oraculo, ranuras, OPCIONES, instancias, regla=4)
