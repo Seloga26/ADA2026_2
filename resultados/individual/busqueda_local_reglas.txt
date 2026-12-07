@@ -1,0 +1,75 @@
+Sebastián López | G1 Oráculo | búsqueda local (coordenadas) | reglas 1, 2 y 3, en orden
+Datos: 100 instancias de búsqueda de datos_visibles.json; precisión real de qwen17b
+ya medida para 261 configuraciones (historiales del repositorio). Sin GPU.
+Mismo punto de partida que la grupal: arranque 2 (semilla_busqueda = 2), max_pasadas = 3.
+========================================================================================
+entregada (sin regla)
+  configuración elegida: rol=5, estrategia=6, formato=0, estilo=2, cierre=3, temperatura=0.0
+  precisión sobre las 100 instancias: 18% (18 de 100)
+  configuraciones evaluadas: 105; sin medir (no se pueden elegir): 0
+----------------------------------------------------------------------------------------
+regla 1
+      1                     10%  inicio
+      4        rol  2       12%  acepta
+     34     cierre  3       13%  acepta
+     39        rol  5       16%  regla 1: acepta
+     62     estilo  2       17%  acepta
+     75 estrategia  6       18%  regla 1: acepta
+    111 estrategia  0       17%  regla 1: descarta
+  configuración elegida: rol=5, estrategia=6, formato=0, estilo=2, cierre=3, temperatura=0.0
+  precisión sobre las 100 instancias: 18% (18 de 100)
+  configuraciones evaluadas: 139; sin medir (no se pueden elegir): 34
+----------------------------------------------------------------------------------------
+regla 2
+      1                     10%  inicio
+      2        rol  2       12%  regla 2: guarda
+      3        rol  5       11%  regla 2: guarda
+     10 estrategia  0       12%  regla 2: guarda
+     11 estrategia  0       11%  regla 2: guarda
+     26    formato  0       12%  regla 2: guarda
+     27    formato  0       11%  regla 2: guarda
+     42     estilo  1       12%  regla 2: guarda
+     43     estilo  0       11%  regla 2: guarda
+     58     cierre  3       13%  regla 2: guarda
+     59     cierre  1       12%  regla 2: guarda
+     74        rol  5       16%  regla 2: guarda
+     75        rol  4       14%  regla 2: guarda
+     90 estrategia  0       16%  regla 2: guarda
+     91 estrategia  1       16%  regla 2: guarda
+    106    formato  0       16%  regla 2: guarda
+    107    formato  0       16%  regla 2: guarda
+    122     estilo  2       17%  regla 2: guarda
+    123     estilo  1       16%  regla 2: guarda
+    138     cierre  3       17%  regla 2: guarda
+    139     cierre  3       16%  regla 2: guarda
+    154        rol  5       17%  regla 2: guarda
+    155        rol  5       16%  regla 2: guarda
+    170 estrategia  6       18%  regla 2: guarda
+    171 estrategia  0       17%  regla 2: guarda
+    186    formato  0       18%  regla 2: guarda
+    187    formato  0       17%  regla 2: guarda
+    202     estilo  2       18%  regla 2: guarda
+    203     estilo  2       17%  regla 2: guarda
+    218     cierre  3       18%  regla 2: guarda
+    219     cierre  3       17%  regla 2: guarda
+  configuración elegida: rol=5, estrategia=6, formato=0, estilo=2, cierre=3, temperatura=0.0
+  precisión sobre las 100 instancias: 18% (18 de 100)
+  configuraciones evaluadas: 171; sin medir (no se pueden elegir): 66
+----------------------------------------------------------------------------------------
+regla 3
+      1                     10%  inicio
+      2                          regla 3: grupo 1 ['rol', 'estrategia', 'formato'], el resto fijo
+      5        rol  2       12%  acepta
+     46                          regla 3: grupo 2 ['estilo', 'cierre'], el resto fijo
+     57     cierre  3       14%  acepta
+  configuración elegida: rol=4, estrategia=0, formato=0, estilo=1, cierre=3, temperatura=0.0
+  precisión sobre las 100 instancias: 14% (14 de 100)
+  configuraciones evaluadas: 43; sin medir (no se pueden elegir): 19
+----------------------------------------------------------------------------------------
+Contraejemplo de la guía (sección 2.3), partida (A1, B1): aciertos de cada regla
+  q =  2 (óptimo 2): entregada = 1, regla 1 = 1, regla 2 = 2, regla 3 = 1
+  q =  3 (óptimo 3): entregada = 1, regla 1 = 1, regla 2 = 3, regla 3 = 1
+  q =  5 (óptimo 5): entregada = 1, regla 1 = 1, regla 2 = 5, regla 3 = 1
+  q = 10 (óptimo 10): entregada = 1, regla 1 = 1, regla 2 = 10, regla 3 = 1
+  q = 20 (óptimo 20): entregada = 1, regla 1 = 1, regla 2 = 20, regla 3 = 1
+========================================================================================
