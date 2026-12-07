@@ -1,0 +1,5 @@
+=== Backtracking, regla 3, temperatura 0.0, datos real
+configuración elegida: {"cierre": 3, "estilo": 3, "estrategia": 1, "formato": 3, "rol": 1, "temperatura": 0.0}
+precisión sobre las 100 instancias: 20% (20 aciertos)
+consultas contadas: 2,969 | tiempo: 0.0 s
+estadísticas: {'nodos': 64, 'hojas': 32, 'podas_parciales': 0, 'abandonos': 29, 'regla': 3, 'aciertos_por_grupo': [14, 20]}

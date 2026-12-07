@@ -1,0 +1,5 @@
+=== Backtracking, regla 1, temperatura 0.3, datos sintetico
+configuración elegida: {"r0": 3, "r1": 4, "r2": 7, "r3": 7, "r4": 1, "temperatura": 0.0}
+precisión sobre las 100 instancias: 100% (100 aciertos)
+consultas contadas: 149,191 | tiempo: 2.9 s
+estadísticas: {'nodos': 37449, 'hojas': 32768, 'podas_parciales': 0, 'abandonos': 32752, 'regla': 1, 'aciertos_antes': 99, 'aciertos_despues': 100, 'evaluaciones_extra': 75}
